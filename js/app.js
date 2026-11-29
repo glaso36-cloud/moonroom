@@ -145,7 +145,9 @@
     $('#bedChar').innerHTML = window.MoonChar.render(charOpts({ mood, prop: 'none', legs: false }));
   }
   function renderCzChar() {
-    $('#czChar').innerHTML = window.MoonChar.render(charOpts({ ...draft, mood: 'happy', halo: true, legs: true }));
+    /* 커스터마이저는 사용자가 고른 표정(draft.eyes)이 그대로 살아나야 한다.
+       v5 — mood를 'awake'로 두어 eyes가 'happy'로 덮어씌워지지 않게 함 */
+    $('#czChar').innerHTML = window.MoonChar.render(charOpts({ ...draft, mood: 'awake', halo: true, legs: true }));
   }
   function renderWalkChar() {
     const mood = session.cry.state === 'crying' ? 'cry'
@@ -451,33 +453,16 @@
     const key = dkey(base);
     const all = state.letters;
     const todaysLetter = all.find((l) => l.date === key);
-    const past = all.filter((l) => l.date < key).sort((a, b) => (a.date < b.date ? 1 : -1));
 
     const input = $('#letterInput');
     if (document.activeElement !== input) input.value = todaysLetter ? todaysLetter.text : '';
 
-    let html = '';
-    if (todaysLetter) {
-      html += `<div class="letter-item today">
-        <div class="li-head"><span>오늘 남긴 문구</span><span style="margin-left:auto">${todaysLetter.text.length}/80</span></div>
-        <div class="li-text">${escapeHtml(todaysLetter.text)}</div>
-      </div>`;
+    // 내가 남긴 문구는 밤 시 화면에서만 보인다 — 잠자리 카드 아래 목록은 두지 않는다
+    const list = $('#lettersList');
+    if (list) {
+      list.innerHTML = '';
+      list.hidden = true;
     }
-    if (past.length) {
-      html += `<p class="stack-label">${session.dayOffset ? '내일 밤 시에 이 문구들이 기다려요' : '지난 날의 내가 남긴 문구'}</p>`;
-      past.slice(0, 6).forEach((l) => {
-        html += `<div class="letter-item">
-          <div class="li-head"><span>${letterDateLabel(l.date, base)}</span>${l.demo ? '<span class="demo-tag">예시</span>' : ''}</div>
-          <div class="li-text">${escapeHtml(l.text)}</div>
-        </div>`;
-      });
-    }
-    if (!html) {
-      html = `<div class="letter-empty">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#b7a4d4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="m4 8 8 6 8-6"/></svg>
-        <span>아직 남긴 문구가 없어요. 오늘의 나에게 첫마디를 건네 보세요.</span></div>`;
-    }
-    $('#lettersList').innerHTML = html;
 
     $('#previewLabel').textContent = session.dayOffset ? `· ${base.getMonth() + 1}월 ${base.getDate()}일 밤` : '';
     $('#previewBadge').hidden = !session.dayOffset;
@@ -520,7 +505,7 @@
   const SOUND_LABEL = { rain: '빗소리', fire: '모닥불', lullaby: '자장가' };
   let currentSound = null;
 
-  const AMBIENT = { poem: 1, forest: 1, sea: 1 };
+  const AMBIENT = { poem: 1, forest: 1, sea: 1, cry: 1 };
   let heldSleepSound = null;      // 배경음(시·산책) 때문에 잠시 멈춰 둔 잠자리 사운드
 
   function holdSleepSound() {
@@ -587,12 +572,6 @@
     return seq;
   }
 
-  function poemDateLabel(dateStr) {
-    const base = today();
-    const label = letterDateLabel(dateStr, base);
-    return label === '오늘' ? '오늘의 나' : `${label}의 나`;
-  }
-
   /* ---------- 밤 시 배경음 (첫 줄 탭에서 시작) ---------- */
   const poemBgm = { playing: false };
 
@@ -640,7 +619,7 @@
     session.poem.open = true;
     makeStars($('#poemStars'), 62, {});
     $('#poemLines').innerHTML = session.poem.lines.map((l, i) => l.type === 'mine'
-      ? `<p class="poem-line mine" data-i="${i}"><span class="pl-date">${poemDateLabel(l.date)}</span>${escapeHtml(l.text)}</p>`
+      ? `<p class="poem-line mine" data-i="${i}">${escapeHtml(l.text)}</p>`
       : `<p class="poem-line" data-i="${i}">${escapeHtml(l.text)}</p>`).join('');
     $('#poemDots').innerHTML = session.poem.lines.map((_, i) => `<i data-d="${i}"></i>`).join('');
     $('#poemLines').insertAdjacentHTML('beforeend', session.poem.source
@@ -1466,7 +1445,8 @@
 
   async function walkBgmStart() {
     if (state.sound.walk === false || !session.walk.running) return;
-    const type = state.walkTheme === 'sea' ? 'sea' : 'forest';
+    const type = session.cry.state === 'crying' ? 'cry'
+      : (state.walkTheme === 'sea' ? 'sea' : 'forest');
     if (audio.current === type) { walkBgm.type = type; return; }
     holdSleepSound();
     walkBgm.type = type;
@@ -1639,6 +1619,7 @@
     $('#walkBubble').classList.remove('show');
     hugSparkles(true);
     setCryState('crying');
+    walkBgmStart();            // 산책 배경음 → 따뜻한 위로 음악(cry)
     cryNote(`${CRY_NOTE}<em>다 울 때까지 여기 있어 줄게요</em>`);
     session.cry.timer = setTimeout(finishCry, CRY_MS);
   }
@@ -1647,6 +1628,7 @@
     if (session.cry.state !== 'crying') return;
     clearCryTimers();
     setCryState('wipe');
+    walkBgmStart();            // 위로 음악 → 원래 산책 배경음(숲·바다)으로
     cryNote('');
     session.cry.wipeTimer = setTimeout(() => {
       if (session.cry.state !== 'wipe') return;
@@ -1664,6 +1646,7 @@
     hugSparkles(true);
     cryNote('');
     setCryState('idle');
+    walkBgmStart();
   }
 
   $('#cryBtn').addEventListener('click', () => {
