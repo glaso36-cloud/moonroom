@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#171334" />
+<title>달빛방 · 예은 님의 힐링</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div class="stage">
+  <div class="app" id="app">
+
+    <!-- 밤하늘 배경 -->
+    <div class="sky" aria-hidden="true">
+      <div class="sky-stars" id="skyStars"></div>
+      <div class="sky-glow"></div>
+    </div>
+
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-moon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M15.6 2.6a9 9 0 1 0 5.8 15.1A10 10 0 0 1 15.6 2.6Z" fill="currentColor"/><circle cx="19.4" cy="6.2" r="1" fill="currentColor" opacity=".85"/></svg>
+        </span>
+        <div class="brand-text">
+          <h1>달빛방</h1>
+          <p id="brandSub">예은 님의 포근한 밤</p>
+        </div>
+      </div>
+      <button class="icon-btn" id="settingsBtn" aria-label="내 캐릭터 고치기" title="내 캐릭터 고치기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+          <circle cx="12" cy="8.4" r="3.3"/><path d="M5.2 19.4c.9-3.3 3.6-5 6.8-5s5.9 1.7 6.8 5"/><path d="M18.4 4.2l1.3 1.3-2.3 2.3-1.3-1.3z" opacity=".7"/>
+        </svg>
+      </button>
+    </header>
+
+    <main class="screens" id="screens">
+
+      <!-- ================= 잠자리 ================= -->
+      <section class="screen is-active" id="screen-sleep" data-screen="sleep">
+        <button class="poem-open" id="poemOpenBtn">
+          <span class="poem-open-ico" aria-hidden="true">❋</span>
+          <span class="poem-open-main">
+            <strong>오늘의 밤 시</strong>
+            <em>내가 남긴 문구와 함께, 한 줄씩</em>
+          </span>
+          <span class="poem-open-arrow" aria-hidden="true">›</span>
+        </button>
+
+        <div class="bed-card" id="bedCard" data-mood="awake">
+          <svg class="bed-scene" viewBox="0 0 390 310" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="wallG" x1="0" y1="0" x2="0.4" y2="1">
+                <stop offset="0" stop-color="#332b66"/><stop offset="1" stop-color="#241f4e"/>
+              </linearGradient>
+              <linearGradient id="winG" x1="0" y1="0" x2="0.3" y2="1">
+                <stop offset="0" stop-color="#161235"/><stop offset="1" stop-color="#2e2760"/>
+              </linearGradient>
+              <linearGradient id="blanketG" x1="0" y1="0" x2="0.3" y2="1">
+                <stop offset="0" stop-color="#cbbcf4"/><stop offset="1" stop-color="#a291dd"/>
+              </linearGradient>
+              <radialGradient id="moonGlow" cx="0.5" cy="0.5" r="0.5">
+                <stop offset="0" stop-color="#ffeec4" stop-opacity=".55"/><stop offset="1" stop-color="#ffeec4" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="lampGlow" cx="0.5" cy="0.5" r="0.5">
+                <stop offset="0" stop-color="#ffd79a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd79a" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="beamG" x1="0" y1="0" x2="0.6" y2="1">
+                <stop offset="0" stop-color="#fff2cf" stop-opacity=".16"/><stop offset="1" stop-color="#fff2cf" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+
+            <rect width="390" height="310" fill="url(#wallG)"/>
+            <!-- 창문 -->
+            <path d="M38 124V80a46 46 0 0 1 92 0v44Z" fill="url(#winG)" stroke="#efe3cd" stroke-width="5"/>
+            <circle cx="70" cy="66" r="26" fill="url(#moonGlow)"/>
+            <path d="M74 48a17 17 0 1 0 12 26 19 19 0 0 1-12-26Z" fill="#ffeec4"/>
+            <circle cx="104" cy="58" r="1.5" fill="#fff7e2" opacity=".9"/>
+            <circle cx="112" cy="78" r="1.1" fill="#fff7e2" opacity=".7"/>
+            <circle cx="56" cy="94" r="1.3" fill="#fff7e2" opacity=".8"/>
+            <circle cx="98" cy="100" r="1" fill="#fff7e2" opacity=".6"/>
+            <path d="M86 80v44M38 102h92" stroke="#efe3cd" stroke-width="3" opacity=".85"/>
+            <!-- 커튼 -->
+            <path d="M28 34c-6 34-4 66 4 96h14c-8-32-9-64-4-96Z" fill="#8f80c4" opacity=".85"/>
+            <path d="M140 34c6 34 4 66-4 96h-12c8-32 9-64 4-96Z" fill="#8f80c4" opacity=".85"/>
+            <path d="M38 124q46 10 92 0v9q-46 10-92 0Z" fill="#efe3cd" opacity=".9"/>
+            <!-- 달빛 -->
+            <path d="M60 132 210 310H96Z" fill="url(#beamG)"/>
+
+            <!-- 선반 -->
+            <rect x="288" y="92" width="86" height="5" rx="2.5" fill="#8b7cbb"/>
+            <path d="M300 92V74a10 10 0 0 1 20 0v18Z" fill="#6f9b8b"/>
+            <path d="M306 74c2-12 12-14 18-8" stroke="#8fbfa9" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <rect x="330" y="72" width="12" height="20" rx="4" fill="#f0d9a8"/>
+            <rect x="352" y="80" width="14" height="12" rx="2" fill="#c3b0e6"/>
+
+            <!-- 협탁 + 스탠드 -->
+            <rect x="4" y="206" width="64" height="78" rx="12" fill="#4a4079"/>
+            <rect x="10" y="214" width="52" height="20" rx="6" fill="#5a4f8e"/>
+            <g class="lamp">
+              <circle cx="36" cy="196" r="32" fill="url(#lampGlow)"/>
+              <path d="M24 188h24l-5-14h-14Z" fill="#f6dfb2"/>
+              <rect x="34" y="188" width="4" height="14" rx="2" fill="#c9b6ea"/>
+              <rect x="28" y="201" width="16" height="4" rx="2" fill="#c9b6ea"/>
+            </g>
+
+            <!-- 침대 -->
+            <rect x="84" y="96" width="286" height="124" rx="26" fill="#6c5fa0"/>
+            <path d="M120 116v88M180 110v94M240 110v94M300 110v94M354 116v88" stroke="#7f72b4" stroke-width="3" opacity=".8"/>
+            <rect x="92" y="190" width="280" height="106" rx="26" fill="#f5e7cf"/>
+            <rect x="92" y="222" width="280" height="74" rx="18" fill="#ead8bb" opacity=".55"/>
+            <!-- 베개 -->
+            <rect x="116" y="158" width="216" height="56" rx="28" fill="#fbf2e0"/>
+            <path d="M132 186q92 10 184 0" stroke="#e9d9bf" stroke-width="3" fill="none" opacity=".8"/>
+            <path d="M136 162q10 7 0 14M312 162q-10 7 0 14" stroke="#ecdfc8" stroke-width="2.4" fill="none" opacity=".9" stroke-linecap="round"/>
+          </svg>
+
+          <div class="char-layer bed-char" id="bedChar"></div>
+
+          <!-- 이불 (캐릭터 위로 덮임) -->
+          <svg class="blanket-layer" viewBox="0 0 390 310" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <clipPath id="duvetClip"><path d="M62 252C62 232 96 224 148 234 176 239 200 239 226 234 282 224 328 232 328 252 334 274 330 290 316 296H76C62 290 56 274 62 252Z"/></clipPath>
+              <pattern id="quilt" width="30" height="24" patternUnits="userSpaceOnUse">
+                <path d="M0 12 15 0 30 12 15 24Z" fill="none" stroke="#ab97e0" stroke-width="1" opacity=".5"/>
+              </pattern>
+            </defs>
+            <path d="M62 252C62 232 96 224 148 234 176 239 200 239 226 234 282 224 328 232 328 252 334 274 330 290 316 296H76C62 290 56 274 62 252Z" fill="url(#blanketG)"/>
+            <g clip-path="url(#duvetClip)">
+              <rect x="56" y="228" width="280" height="74" fill="url(#quilt)" opacity=".45"/>
+              <path d="M62 258q126 16 266 0" stroke="#8f7bc6" stroke-width="5" fill="none" opacity=".16"/>
+              <path d="M150 240v56M232 238v60" stroke="#a48ed6" stroke-width="3" opacity=".18"/>
+              <ellipse cx="196" cy="238" rx="86" ry="12" fill="#8d78c6" opacity=".14"/>
+            </g>
+            <path d="M62 252C62 232 96 224 148 234 176 239 200 239 226 234 282 224 328 232 328 252q-2 8-4 12-60-16-124-14t-120 14q-2-4-4-12Z" fill="#e6dafb"/>
+            <path d="M64 253C64 234 97 227 148 237 176 242 200 242 226 237 280 227 326 234 326 253" stroke="#f6f0ff" stroke-width="2.4" fill="none" opacity=".8"/>
+            <path d="M68 262q124 16 252 0" stroke="#b09ce0" stroke-width="2" fill="none" opacity=".45"/>
+            <path d="M196 288c0-8 24-8 24 0" stroke="#b7a5e8" stroke-width="2" fill="none" opacity=".4"/>
+            <g fill="#fff5df" opacity=".9">
+              <path d="m126 272 2.2 5 5 2.2-5 2.2-2.2 5-2.2-5-5-2.2 5-2.2Z"/>
+              <path d="m232 286 1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8Z"/>
+              <path d="m288 262 1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8Z"/>
+            </g>
+          </svg>
+
+          <div class="pet-sparkles" id="petSparkles" aria-hidden="true"></div>
+          <div class="zzz" aria-hidden="true"><span>z</span><span>z</span><span>z</span></div>
+          <div class="gn-wrap">
+            <span class="gn-small">오늘도 참 수고했어요</span>
+            <strong class="gn-message">잘자요, 굿나잇</strong>
+          </div>
+          <div class="bed-dim"></div>
+          <div class="pet-caption" id="petCaption">몽글몽글…</div>
+
+          <div class="bed-actions">
+            <button class="ghost-btn" id="petBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.6 12.4V6.6a1.6 1.6 0 0 1 3.2 0v4.6"/><path d="M11.8 11V5.4a1.6 1.6 0 0 1 3.2 0V11"/><path d="M15 11.4V7.2a1.6 1.6 0 0 1 3.2 0v7.2c0 3.2-2.4 5.6-5.6 5.6h-1.1c-2 0-3.3-.9-4.4-2.6l-2-3.1a1.6 1.6 0 0 1 2.6-1.9l1.6 1.8"/></svg>
+              쓰다듬어주기
+            </button>
+            <button class="ghost-btn" id="lightBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9 17h6"/><path d="M10 20h4"/><path d="M12 3.5v2M5.6 6.4l1.4 1.4M18.4 6.4 17 7.8M4 13h2M18 13h2"/><path d="M8.4 13a3.6 3.6 0 1 1 7.2 0c0 1.5-1.1 2.2-1.5 3.4h-4.2C9.5 15.2 8.4 14.5 8.4 13Z"/></svg>
+              <span id="lightBtnText">불 끄기</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="sound-card card">
+          <div class="card-head compact">
+            <span class="head-icon">♪</span>
+            <h2>달빛 사운드</h2>
+            <span class="now-playing" id="nowPlaying">꺼져 있어요</span>
+          </div>
+          <div class="sound-chips" id="soundChips">
+            <button class="sound-chip" data-sound="rain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 12a4 4 0 0 1 .6-7.9A5 5 0 0 1 17 6.2 3.4 3.4 0 0 1 17.4 12Z"/><path d="M8.4 15.4 7.6 18M12.2 15.4l-.8 2.6M16 15.4l-.8 2.6"/></svg>빗소리</button>
+            <button class="sound-chip" data-sound="fire"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4c3.4 3.6 5.4 6 5.4 9a5.4 5.4 0 0 1-10.8 0c0-2.2 1-3.8 2.6-5.4.3 1.4 1 2.2 1.8 2.6.4-2.4.6-4.2 1-6.2Z"/></svg>모닥불</button>
+            <button class="sound-chip" data-sound="lullaby"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17.4V6.2l8-1.8v11"/><circle cx="8" cy="18" r="2.4"/><circle cx="16" cy="16" r="2.4"/></svg>자장가</button>
+            <button class="play-btn" id="playBtn" aria-label="재생">
+              <svg viewBox="0 0 24 24" class="icon-play"><path d="M8.6 5.4 18 12l-9.4 6.6Z" fill="currentColor"/></svg>
+              <svg viewBox="0 0 24 24" class="icon-pause"><rect x="7.4" y="5.6" width="3.4" height="12.8" rx="1.4" fill="currentColor"/><rect x="13.2" y="5.6" width="3.4" height="12.8" rx="1.4" fill="currentColor"/></svg>
+            </button>
+          </div>
+          <div class="volume-row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 10v4M9 7v10M13 9v6M17 6.5v11M21 10v4"/></svg>
+            <input type="range" id="volume" min="0" max="100" value="55" aria-label="볼륨" />
+          </div>
+        </div>
+
+        <div class="letter-card card">
+          <div class="card-head">
+            <span class="head-icon">✉</span>
+            <h2>나에게 쓰는 힐링 문구</h2>
+            <span class="preview-badge" id="previewBadge" hidden>내일 아침 미리보기</span>
+          </div>
+          <p class="letter-sub">이 문구는 내일의 밤 시에 반영돼요.</p>
+
+          <div class="desk-scene" id="deskScene">
+            <div class="desk-bg" id="deskBg"></div>
+            <div class="desk-char" id="deskChar"></div>
+            <div class="desk-front" id="deskFront"></div>
+            <div class="scribble-note">사각사각…</div>
+          </div>
+
+          <div class="letter-input-row">
+            <textarea id="letterInput" maxlength="80" rows="2" placeholder="예: 오늘도 충분히 잘했어, 예은아."></textarea>
+            <button class="mini-save" id="letterSave">남기기</button>
+          </div>
+          <div class="letters" id="lettersList"></div>
+          <div class="preview-row">
+            <label class="switch">
+              <input type="checkbox" id="dayPreviewToggle" />
+              <span class="slider"></span>
+            </label>
+            <span class="preview-text">하루 넘겨 미리보기<em id="previewLabel"></em></span>
+            <button class="link-btn" id="previewReset" hidden>오늘로</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 식단 ================= -->
+      <section class="screen" id="screen-diet" data-screen="diet">
+        <div class="screen-intro">
+          <p class="eyebrow">오늘의 식탁</p>
+          <h2>세 끼를 하나씩 남겨 봐요</h2>
+          <p class="intro-sub">아침 · 점심 · 저녁을 모두 채우면 하루 전체를 살펴 드려요.</p>
+        </div>
+
+        <div class="meal-card card">
+          <div class="meal-tabs" id="mealTabs">
+            <button class="meal-tab is-active" data-slot="breakfast">
+              <span class="mt-ico" aria-hidden="true">🌅</span>
+              <span class="mt-name">아침</span>
+              <span class="mt-dot" aria-hidden="true"></span>
+            </button>
+            <button class="meal-tab" data-slot="lunch">
+              <span class="mt-ico" aria-hidden="true">☀️</span>
+              <span class="mt-name">점심</span>
+              <span class="mt-dot" aria-hidden="true"></span>
+            </button>
+            <button class="meal-tab" data-slot="dinner">
+              <span class="mt-ico" aria-hidden="true">🌙</span>
+              <span class="mt-name">저녁</span>
+              <span class="mt-dot" aria-hidden="true"></span>
+            </button>
+          </div>
+
+          <div class="meal-panel" id="mealPanel">
+            <div class="meal-photo-row">
+              <input type="file" id="photoInput" accept="image/*" hidden />
+              <button class="meal-photo-btn" id="mealPhotoBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.6h3l1.4-2h7.2L17 8.6h3v9.8H4z"/><circle cx="12" cy="13" r="3.3"/></svg>
+                <span>사진 담기</span>
+              </button>
+              <div class="meal-photo-preview" id="mealPhotoPreview" hidden>
+                <img id="mealPhotoImg" alt="오늘 먹은 음식 사진" />
+                <button class="photo-change" id="photoChange">바꾸기</button>
+              </div>
+              <p class="meal-photo-hint" id="mealPhotoHint">사진은 이 기기에만 머물러요</p>
+            </div>
+
+            <div class="meal-summary-line" id="mealSlotSummary">아직 담은 메뉴가 없어요</div>
+            <ul class="meal-items" id="mealItems"></ul>
+
+            <p class="sec-label">무엇을 먹었나요?</p>
+            <div class="menu-chips" id="menuChips"></div>
+            <div class="menu-add">
+              <input id="menuInput" type="text" maxlength="30" placeholder="직접 적어 주세요 (예: 김치찌개)" />
+              <button id="menuAddBtn">담기</button>
+            </div>
+          </div>
+
+          <div class="meal-progress" id="mealProgress">
+            <span class="mp-label">오늘 세 끼</span>
+            <span class="mp-dots" id="mpDots"><i></i><i></i><i></i></span>
+            <span class="mp-text" id="mpText">0 / 3</span>
+          </div>
+          <button class="summary-btn" id="summaryBtn" disabled>세 끼를 모두 담으면 종합 분석이 열려요</button>
+        </div>
+      </section>
+
+      <!-- ================= 기분 ================= -->
+      <section class="screen" id="screen-mood" data-screen="mood">
+        <div class="screen-intro">
+          <p class="eyebrow">오늘의 마음</p>
+          <h2>오늘 기분은 어땠어요?</h2>
+          <p class="intro-sub">잘한 날도, 힘든 날도 그대로 적어 두면 돼요.</p>
+        </div>
+
+        <div class="mood-grid" id="moodGrid"></div>
+
+        <div class="memo-card card">
+          <textarea id="moodMemo" maxlength="60" rows="2" placeholder="오늘 마음에 남은 한마디 (선택)"></textarea>
+          <button class="mini-save wide" id="moodSave">오늘 마음 저장하기</button>
+        </div>
+
+        <button class="comfort-btn" id="comfortBtn">
+          <span class="comfort-ico">✦</span>
+          <span><strong>수고했다 말하기</strong><em>목소리로, 또는 버튼으로 나를 토닥여요</em></span>
+        </button>
+
+        <div class="trash-card card">
+          <div class="card-head">
+            <span class="head-icon">🗑</span>
+            <h2>감정 쓰레기통</h2>
+          </div>
+          <p class="trash-sub">억울하고 답답한 마음을 적어서 구겨 버려요. <em>아무 데도 저장되지 않아요.</em></p>
+
+          <div class="trash-paper" id="trashPaper">
+            <textarea id="trashInput" maxlength="200" rows="3" placeholder="오늘 나를 힘들게 한 마음…"></textarea>
+          </div>
+
+          <div class="trash-row">
+            <button class="trash-btn" id="trashBtn">
+              <span class="trash-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8.4h14"/><path d="M8.4 8.4 9 19c.1 1 .9 1.6 1.9 1.6h2.2c1 0 1.8-.6 1.9-1.6l.6-10.6"/><path d="M9.6 8.4V6.2c0-.8.6-1.4 1.4-1.4h2c.8 0 1.4.6 1.4 1.4v2.2"/></svg>
+              </span>
+              구겨서 버리기
+            </button>
+
+            <div class="trash-bin" id="trashBin" aria-hidden="true">
+              <svg viewBox="0 0 96 108">
+                <defs>
+                  <linearGradient id="binG" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stop-color="#6d5a9e"/><stop offset=".45" stop-color="#8b78bd"/><stop offset="1" stop-color="#5f4d8c"/>
+                  </linearGradient>
+                </defs>
+                <path d="M20 34h56l-5.6 60c-.4 4.6-4 8-8.6 8H34.2c-4.6 0-8.2-3.4-8.6-8Z" fill="url(#binG)"/>
+                <path d="M33 44v52M48 44v52M63 44v52" stroke="#fffaf0" stroke-opacity=".14" stroke-width="2.4" stroke-linecap="round"/>
+                <ellipse cx="48" cy="34" rx="28" ry="6.6" fill="#4e3f78"/>
+                <ellipse cx="48" cy="33" rx="24" ry="4.6" fill="#3c2f60"/>
+                <g class="bin-lid">
+                  <rect x="15" y="21" width="66" height="13" rx="6.5" fill="#7f6cb4"/>
+                  <rect x="15" y="21" width="66" height="5.4" rx="2.7" fill="#a091d0"/>
+                  <rect x="41" y="13" width="14" height="7" rx="3.4" fill="#8d7bc3"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <p class="trash-note" id="trashNote" role="status" aria-live="polite" hidden></p>
+        </div>
+
+        <div class="history card">
+          <div class="card-head">
+            <span class="head-icon">✧</span>
+            <h2>지난 마음 기록</h2>
+          </div>
+          <ul class="mood-history" id="moodHistory"></ul>
+        </div>
+      </section>
+
+      <!-- ================= 산책 ================= -->
+      <section class="screen" id="screen-walk" data-screen="walk">
+        <div class="walk-intro">
+          <p class="eyebrow">밤 산책</p>
+          <h2>잠들기 전, 정처 없이 걷는 시간</h2>
+          <p class="walk-desc">도파민을 잠재우고, 잠들기 전 정처 없이 걷는 모습을 바라보며 생각을 정리하는 공간이에요.</p>
+          <div class="walk-theme" id="walkTheme">
+            <button class="wt-btn is-active" data-theme="forest">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6 6.4 12h3.2L5.8 17.4h12.4L14.4 12h3.2Z"/><path d="M12 17.4v3"/></svg>
+              달빛 숲길
+            </button>
+            <button class="wt-btn" data-theme="sea">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14.6c2.4 0 2.4-1.8 4.8-1.8s2.4 1.8 4.8 1.8 2.4-1.8 4.8-1.8 2.4 1.8 4.8 1.8"/><path d="M3 19c2.4 0 2.4-1.8 4.8-1.8S10.2 19 12.6 19s2.4-1.8 4.8-1.8S19.8 19 22.2 19"/><path d="M12 3.2v6.4M9.6 5.4 12 3l2.4 2.4"/></svg>
+              밤바다
+            </button>
+          </div>
+        </div>
+
+        <div class="walk-scene" id="walkScene" data-walking="false" data-theme="forest" data-crying="idle">
+          <div class="scene scene-forest">
+            <div class="walk-sky"></div>
+            <div class="walk-moon"></div>
+            <div class="walk-hills">
+              <svg viewBox="0 0 390 260" preserveAspectRatio="xMidYMax slice">
+                <path d="M0 190q60-70 120-30t110-14 160 26v88H0Z" fill="#2c2757" opacity=".9"/>
+                <path d="M0 216q70-52 140-18t120-8 130 22v48H0Z" fill="#363066"/>
+              </svg>
+            </div>
+            <div class="tree-row" id="treeRow"></div>
+            <div class="walk-path"></div>
+            <div class="fireflies" id="fireflies"></div>
+          </div>
+
+          <div class="scene scene-sea">
+            <div class="sea-sky"></div>
+            <div class="sea-moon"></div>
+            <div class="sea-horizon"></div>
+            <div class="sea-water">
+              <div class="sea-shimmer" id="seaShimmer"></div>
+              <div class="wave wave-1"></div>
+              <div class="wave wave-2"></div>
+              <div class="wave wave-3"></div>
+              <div class="wave wave-4"></div>
+            </div>
+            <div class="sea-sand">
+              <div class="foam foam-1"></div>
+              <div class="foam foam-2"></div>
+              <div class="footprints" id="footprints"></div>
+            </div>
+          </div>
+
+          <button class="ambient-sound in-scene steps" id="walkStepsBtn" aria-label="발걸음 소리 끄기" aria-pressed="true">
+            <svg class="ico-on" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
+              <path d="M9.6 3.4c2.2 0 3.4 2 3.4 4.5 0 2.3-1 3.5-1 5.4 0 1.5-1 2.3-2.4 2.3s-2.5-1-2.5-2.5c0-2-1-3.1-1-5.2 0-2.5 1.3-4.5 3.5-4.5Z"/>
+              <ellipse cx="9.5" cy="18.5" rx="2.5" ry="1.8"/>
+              <ellipse cx="15.6" cy="8.6" rx="2.6" ry="3.6" opacity=".55"/>
+              <ellipse cx="15.9" cy="14.4" rx="1.9" ry="1.4" opacity=".55"/>
+            </svg>
+            <svg class="ico-off" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
+              <path d="M9.6 3.4c2.2 0 3.4 2 3.4 4.5 0 2.3-1 3.5-1 5.4 0 1.5-1 2.3-2.4 2.3s-2.5-1-2.5-2.5c0-2-1-3.1-1-5.2 0-2.5 1.3-4.5 3.5-4.5Z" opacity=".55"/>
+              <ellipse cx="9.5" cy="18.5" rx="2.5" ry="1.8" opacity=".55"/>
+              <path d="m14.4 13.6 6 6M20.4 13.6l-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <button class="ambient-sound in-scene" id="walkSoundBtn" aria-label="산책 소리 끄기" aria-pressed="true">
+            <svg class="ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 9.6h3.4L12 5.8v12.4L7.4 14.4H4Z"/><path d="M15.6 9.2a4 4 0 0 1 0 5.6"/><path d="M18.4 6.6a7.6 7.6 0 0 1 0 10.8"/>
+            </svg>
+            <svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 9.6h3.4L12 5.8v12.4L7.4 14.4H4Z"/><path d="m16 9.6 4.6 4.8M20.6 9.6 16 14.4"/>
+            </svg>
+          </button>
+          <div class="walk-stars" id="walkStars"></div>
+          <div class="walk-bubble" id="walkBubble" data-kind="default"><em class="wb-tag" id="bubbleTag" hidden>내가 남긴 말</em><span id="walkBubbleText">달빛이 참 포근해요</span></div>
+          <div class="cry-glow" id="cryGlow" aria-hidden="true"></div>
+          <div class="walk-char" id="walkChar"></div>
+          <div class="hug-sparkles" id="hugSparkles" aria-hidden="true"></div>
+          <div class="cry-note" id="cryNote" role="status" aria-live="polite" hidden></div>
+          <div class="walk-hint" id="walkHint">아래 버튼을 누르면 밤 산책이 시작돼요</div>
+
+          <!-- 실컷 울어보기 — 산책 캔버스 안쪽 하단 왼쪽 -->
+          <button class="cry-btn" id="cryBtn">
+            <span class="cry-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6c3.4 4.6 5.6 7.6 5.6 10.2a5.6 5.6 0 0 1-11.2 0C6.4 11.2 8.6 8.2 12 3.6Z"/><path d="M9.8 14.2c0 1.4 1 2.4 2.4 2.4" opacity=".7"/></svg>
+            </span>
+            <span id="cryBtnText">실컷 울어보기</span>
+          </button>
+
+          <!-- 희망빛 반짝이기 — 산책 캔버스 안쪽 하단 오른쪽 -->
+          <button class="wish-btn" id="wishBtn">
+            <span class="wish-ico" aria-hidden="true">✦</span>
+            <span>희망빛 반짝이기</span>
+          </button>
+          <div class="wish-sparks" id="wishSparks" aria-hidden="true"></div>
+        </div>
+
+        <div class="walk-stats card">
+          <div class="stat"><span>걸은 시간</span><strong id="walkTime">00:00</strong></div>
+          <div class="stat"><span>발걸음</span><strong id="walkSteps">0</strong></div>
+          <div class="stat"><span>오늘 거리</span><strong id="walkDist">0.0<em>km</em></strong></div>
+        </div>
+
+        <button class="walk-btn" id="walkToggle">
+          <span class="walk-btn-ico">☾</span>
+          <span id="walkBtnText">산책 시작하기</span>
+        </button>
+
+        <p class="walk-tip">천천히 걸어도 괜찮아요. 달빛은 기다려 줄 거예요.</p>
+      </section>
+
+    </main>
+
+    <nav class="tabbar" id="tabbar">
+      <button class="tab is-active" data-tab="sleep">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 18.4V9.2c0-1 .9-1.8 2-1.8h12.8c1.1 0 2 .8 2 1.8v9.2"/><path d="M2.6 18.4h18.8"/><path d="M6.4 13.2v-3c0-.7.6-1.2 1.3-1.2h2.2c.7 0 1.3.5 1.3 1.2v3"/><path d="M16.6 7.4v-2"/><path d="M14 5.4h5"/></svg>
+        <span>잠자리</span>
+      </button>
+      <button class="tab" data-tab="diet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16a8 8 0 0 1-16 0Z"/><path d="M8.4 7.6c0-1.2 1.6-1.2 1.6-2.4M12 7.2c0-1.2 1.6-1.2 1.6-2.4M15.6 7.6c0-1.2 1.6-1.2 1.6-2.4"/><path d="M4 19.2h16"/></svg>
+        <span>식단</span>
+      </button>
+      <button class="tab" data-tab="mood">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M8.8 14.4c.8 1.1 1.9 1.7 3.2 1.7s2.4-.6 3.2-1.7"/><path d="M9.4 9.6h.01M14.6 9.6h.01"/></svg>
+        <span>기분</span>
+      </button>
+      <button class="tab" data-tab="walk">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.2c2-3.6 4.6-5.4 8-5.4s6 1.8 8 5.4"/><circle cx="12" cy="6.4" r="2.6"/><path d="M12 9v4.2M9.6 17.4 12 13.2l2.4 4.2"/></svg>
+        <span>산책</span>
+      </button>
+    </nav>
+
+    <!-- ===== 캐릭터 커스터마이징 (온보딩 / 설정) ===== -->
+    <div class="customizer" id="customizer" hidden>
+      <div class="cz-scroll">
+        <div class="cz-top">
+          <p class="eyebrow" id="czEyebrow">처음 만나는 밤</p>
+          <h2 id="czTitle">나를 닮은 친구를 만들어요</h2>
+          <p class="cz-sub" id="czSub" hidden></p>
+        </div>
+
+        <div class="cz-gender" id="optGender" role="group" aria-label="캐릭터 성별"></div>
+
+        <div class="cz-stage">
+          <div class="cz-halo"></div>
+          <div class="cz-char" id="czChar"></div>
+          <div class="cz-cloud"></div>
+        </div>
+
+        <div class="cz-options">
+          <div class="opt-row">
+            <span class="opt-label">머리</span>
+            <div class="opt-chips" id="optHairStyle"></div>
+          </div>
+          <div class="opt-row">
+            <span class="opt-label">머리색</span>
+            <div class="opt-chips colors" id="optHairColor"></div>
+          </div>
+          <div class="opt-row">
+            <span class="opt-label">피부</span>
+            <div class="opt-chips colors" id="optSkin"></div>
+          </div>
+          <div class="opt-row">
+            <span class="opt-label">표정</span>
+            <div class="opt-chips" id="optEyes"></div>
+          </div>
+          <div class="opt-row">
+            <span class="opt-label">볼터치</span>
+            <div class="opt-chips" id="optBlush"></div>
+          </div>
+          <div class="opt-row">
+            <span class="opt-label">잠옷</span>
+            <div class="opt-chips" id="optOutfit"></div>
+          </div>
+          <div class="opt-row">
+            <span class="opt-label">머리장식</span>
+            <div class="opt-chips" id="optAcc"></div>
+          </div>
+          <div class="opt-row">
+            <span class="opt-label">소품</span>
+            <div class="opt-chips" id="optProp"></div>
+          </div>
+          <p class="cz-note">✦ 마음에 드는 조합으로 바로 시작해도 좋아요</p>
+          <div class="cz-presets" id="czPresets"></div>
+          <p class="cz-note small">언제든 오른쪽 위 버튼으로 다시 꾸밀 수 있어요</p>
+        </div>
+      </div>
+      <div class="cz-footer">
+        <button class="cz-start" id="czStart">이대로 시작할게요</button>
+      </div>
+    </div>
+
+    <!-- ===== 밤하늘 시 오프닝 ===== -->
+    <div class="poem-screen" id="poemScreen" hidden>
+      <div class="poem-sky" aria-hidden="true">
+        <div class="poem-stars" id="poemStars"></div>
+        <div class="poem-moon"></div>
+        <div class="poem-glow"></div>
+      </div>
+      <button class="ambient-sound" id="poemSoundBtn" aria-label="배경음악 끄기" aria-pressed="true">
+        <svg class="ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 9.6h3.4L12 5.8v12.4L7.4 14.4H4Z"/><path d="M15.6 9.2a4 4 0 0 1 0 5.6"/><path d="M18.4 6.6a7.6 7.6 0 0 1 0 10.8"/>
+        </svg>
+        <svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 9.6h3.4L12 5.8v12.4L7.4 14.4H4Z"/><path d="m16 9.6 4.6 4.8M20.6 9.6 16 14.4"/>
+        </svg>
+      </button>
+      <div class="poem-head">
+        <p class="poem-eyebrow">오늘의 밤</p>
+        <h2>잠들기 전, 나에게 건네는 시</h2>
+      </div>
+      <div class="poem-lines" id="poemLines"></div>
+      <div class="poem-foot">
+        <div class="poem-dots" id="poemDots"></div>
+        <p class="poem-hint" id="poemHint">화면을 한 번씩 눌러 한 줄씩</p>
+        <button class="poem-skip" id="poemSkip">건너뛰기</button>
+        <button class="poem-enter" id="poemEnter" hidden>잠자리로 들어가기</button>
+      </div>
+    </div>
+
+    <!-- ===== 수고했다 말하기 (음성 / 버튼) ===== -->
+    <div class="comfort-modal" id="comfortModal" hidden>
+      <div class="comfort-backdrop" id="comfortBackdrop"></div>
+      <div class="comfort-sheet" role="dialog" aria-label="수고했다 말하기">
+        <div class="comfort-stars" id="comfortStars"></div>
+        <button class="sheet-close" id="comfortClose" aria-label="닫기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m7 7 10 10M17 7 7 17"/></svg>
+        </button>
+
+        <div class="comfort-char" id="comfortChar"></div>
+        <p class="comfort-eyebrow">오늘의 나에게</p>
+        <h2 class="comfort-title" id="comfortTitle">수고했어요, 예은 님</h2>
+
+        <div class="comfort-modes" id="comfortModes">
+          <button class="cm-btn is-active" data-mode="voice">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9.2" y="3.4" width="5.6" height="10.4" rx="2.8"/><path d="M5.8 11.4a6.2 6.2 0 0 0 12.4 0M12 17.6v3M9.4 20.6h5.2"/></svg>
+            마이크로 말하기
+          </button>
+          <button class="cm-btn" data-mode="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.4 12.2V6.6a1.6 1.6 0 0 1 3.2 0v4.4"/><path d="M12.6 10.8V5.4a1.6 1.6 0 0 1 3.2 0v5.4"/><path d="M15.8 11.2V7.4a1.6 1.6 0 0 1 3.2 0v7.2c0 3.4-2.6 6-6 6h-1c-2.2 0-3.6-1-4.8-2.8l-2.2-3.4a1.7 1.7 0 0 1 2.8-1.9l1.8 2"/></svg>
+            버튼으로 말하기
+          </button>
+        </div>
+
+        <div class="comfort-pane" id="paneVoice">
+          <div class="voice-wave" id="voiceWave" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <button class="mic-btn" id="micBtn">
+            <span class="mic-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9.2" y="3.4" width="5.6" height="10.4" rx="2.8"/><path d="M5.8 11.4a6.2 6.2 0 0 0 12.4 0M12 17.6v3M9.4 20.6h5.2"/></svg>
+            </span>
+            <span id="micBtnText">마이크를 눌러 말해 보세요</span>
+          </button>
+          <p class="voice-hint" id="voiceHint">"오늘도 수고했어" 처럼 나에게 한마디 해 주세요.</p>
+          <p class="voice-text" id="voiceText"></p>
+        </div>
+
+        <div class="comfort-pane" id="paneButton" hidden>
+          <button class="pat-btn" id="patBtn">
+            <span class="pat-ripple" aria-hidden="true"></span>
+            <strong>오늘도 수고했어</strong>
+            <em>꾹 누르면 더 오래 토닥여 줄게요</em>
+          </button>
+          <div class="pat-chips" id="patChips">
+            <button class="pat-chip" data-text="오늘도 수고했어">오늘도 수고했어</button>
+            <button class="pat-chip" data-text="잘 버텼어, 예은아">잘 버텼어, 예은아</button>
+            <button class="pat-chip" data-text="충분히 잘하고 있어">충분히 잘하고 있어</button>
+            <button class="pat-chip" data-text="이제 푹 쉬어도 돼">이제 푹 쉬어도 돼</button>
+          </div>
+        </div>
+
+        <div class="comfort-reply" id="comfortReply" hidden>
+          <p class="cr-label" id="crLabel">내가 나에게 남긴 말</p>
+          <p class="cr-said" id="crSaid"></p>
+          <div class="cr-lines" id="crLines"></div>
+        </div>
+
+        <div class="comfort-actions">
+          <button class="ghost-dark" id="comfortAgain">한 번 더</button>
+          <button class="comfort-close" id="comfortClose2">마음에 담아 둘게요</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 식단 종합 분석 ===== -->
+    <div class="analysis-modal" id="analysisModal" hidden>
+      <div class="an-backdrop" id="anBackdrop"></div>
+      <div class="an-sheet" role="dialog" aria-label="오늘의 식단 종합 분석">
+        <button class="sheet-close dark" id="anClose" aria-label="닫기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m7 7 10 10M17 7 7 17"/></svg>
+        </button>
+        <p class="an-eyebrow">오늘의 식탁</p>
+        <h2 class="an-title">오늘의 식단 종합 분석</h2>
+        <p class="an-sub" id="anSub">아침 · 점심 · 저녁 세 끼를 다 챙긴 하루예요.</p>
+
+        <div class="an-hero">
+          <div class="an-ring-wrap">
+            <svg viewBox="0 0 100 100" class="an-ring">
+              <circle cx="50" cy="50" r="41" fill="none" stroke="#ece0cb" stroke-width="8"/>
+              <circle class="an-ring-fill" id="anRing" cx="50" cy="50" r="41" fill="none" stroke="#a992e0" stroke-width="8" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+            </svg>
+            <div class="an-ring-text"><strong id="anKcal">0</strong><span>kcal</span></div>
+          </div>
+          <div class="an-meal-list" id="anMealList"></div>
+        </div>
+
+        <div class="an-macro">
+          <div class="an-macro-head"><span>탄단지 비율</span><span id="anMacroNote">균형을 살펴봤어요</span></div>
+          <div class="macro-bar"><i class="m-carb" id="anBarCarb"></i><i class="m-prot" id="anBarProt"></i><i class="m-fat" id="anBarFat"></i></div>
+          <ul class="macro-legend">
+            <li><em class="dot carb"></em>탄수화물 <b id="anCarb">0%</b></li>
+            <li><em class="dot prot"></em>단백질 <b id="anProt">0%</b></li>
+            <li><em class="dot fat"></em>지방 <b id="anFat">0%</b></li>
+          </ul>
+        </div>
+
+        <div class="an-stats" id="anStats"></div>
+
+        <div class="an-advice-box">
+          <p class="an-advice-title">몸과 마음, 같이 돌보기</p>
+          <ul class="advice" id="anAdvice"></ul>
+        </div>
+
+        <button class="an-btn" id="anDone">마음에 담아 둘게요</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+</div>
+<script src="js/char.js"></script>
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
