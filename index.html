@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#171334" />
 <title>달빛방 · 예은 님의 힐링</title>
-<link rel="stylesheet" href="css/style.css?v=6" />
+<link rel="stylesheet" href="css/style.css?v=7" />
 </head>
 <body>
 <div class="stage">
@@ -24,9 +24,13 @@
         </span>
         <div class="brand-text">
           <h1>달빛방</h1>
-          <p id="brandSub">예은 님의 포근한 밤</p>
         </div>
       </div>
+      <button class="icon-btn poem-top-btn" id="poemTopBtn" aria-label="오늘의 밤 시 보기" title="오늘의 밤 시">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3.4l1.9 4.3 4.6 .5-3.4 3.1 1 4.6-4.1-2.4-4.1 2.4 1-4.6-3.4-3.1 4.6-.5Z"/><path d="M4.6 19.6h14.8" opacity=".6"/>
+        </svg>
+      </button>
       <button class="icon-btn" id="settingsBtn" aria-label="내 캐릭터 고치기" title="내 캐릭터 고치기">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
           <circle cx="12" cy="8.4" r="3.3"/><path d="M5.2 19.4c.9-3.3 3.6-5 6.8-5s5.9 1.7 6.8 5"/><path d="M18.4 4.2l1.3 1.3-2.3 2.3-1.3-1.3z" opacity=".7"/>
@@ -37,12 +41,11 @@
     <main class="screens" id="screens">
 
       <!-- ================= 잠자리 ================= -->
-      <section class="screen is-active" id="screen-sleep" data-screen="sleep">
+      <section class="screen" id="screen-sleep" data-screen="sleep">
         <button class="poem-open" id="poemOpenBtn">
           <span class="poem-open-ico" aria-hidden="true">❋</span>
           <span class="poem-open-main">
             <strong>오늘의 밤 시</strong>
-            <em>내가 남긴 문구와 함께, 한 줄씩</em>
           </span>
           <span class="poem-open-arrow" aria-hidden="true">›</span>
         </button>
@@ -194,9 +197,7 @@
           <p class="letter-sub">이 문구는 내일의 밤 시에 반영돼요.</p>
 
           <div class="desk-scene" id="deskScene">
-            <div class="desk-bg" id="deskBg"></div>
-            <div class="desk-char" id="deskChar"></div>
-            <div class="desk-front" id="deskFront"></div>
+            <div class="desk-art-wrap" id="deskArt"></div>
             <div class="scribble-note">사각사각…</div>
           </div>
 
@@ -219,9 +220,7 @@
       <!-- ================= 식단 ================= -->
       <section class="screen" id="screen-diet" data-screen="diet">
         <div class="screen-intro">
-          <p class="eyebrow">오늘의 식탁</p>
-          <h2>세 끼를 하나씩 남겨 봐요</h2>
-          <p class="intro-sub">아침 · 점심 · 저녁을 모두 채우면 하루 전체를 살펴 드려요.</p>
+          <h2 class="intro-title">오늘의 식탁</h2>
         </div>
 
         <div class="meal-card card">
@@ -280,21 +279,19 @@
       <!-- ================= 기분 ================= -->
       <section class="screen" id="screen-mood" data-screen="mood">
         <div class="screen-intro">
-          <p class="eyebrow">오늘의 마음</p>
-          <h2>오늘 기분은 어땠어요?</h2>
-          <p class="intro-sub">잘한 날도, 힘든 날도 그대로 적어 두면 돼요.</p>
+          <h2 class="intro-title">오늘의 기분</h2>
         </div>
 
         <div class="mood-grid" id="moodGrid"></div>
 
         <div class="memo-card card">
-          <textarea id="moodMemo" maxlength="60" rows="2" placeholder="오늘 마음에 남은 한마디 (선택)"></textarea>
+          <textarea id="moodMemo" maxlength="60" rows="2" placeholder="오늘 나의 기분 한마디"></textarea>
           <button class="mini-save wide" id="moodSave">오늘 마음 저장하기</button>
         </div>
 
         <button class="comfort-btn" id="comfortBtn">
           <span class="comfort-ico">✦</span>
-          <span><strong>수고했다 말하기</strong><em>목소리로, 또는 버튼으로 나를 토닥여요</em></span>
+          <span><strong>수고했다 말하기</strong></span>
         </button>
 
         <div class="trash-card card">
@@ -349,7 +346,7 @@
       </section>
 
       <!-- ================= 산책 ================= -->
-      <section class="screen" id="screen-walk" data-screen="walk">
+      <section class="screen is-active" id="screen-walk" data-screen="walk">
         <div class="walk-intro">
           <p class="eyebrow">밤 산책</p>
           <h2>잠들기 전, 정처 없이 걷는 시간</h2>
@@ -386,6 +383,7 @@
             <div class="sea-moon"></div>
             <div class="sea-horizon"></div>
             <div class="sea-water">
+              <div class="sea-far" id="seaFar"></div>
               <div class="sea-shimmer" id="seaShimmer"></div>
               <div class="wave wave-1"></div>
               <div class="wave wave-2"></div>
@@ -393,6 +391,7 @@
               <div class="wave wave-4"></div>
             </div>
             <div class="sea-sand">
+              <div class="sand-track" id="sandTrack"></div>
               <div class="foam foam-1"></div>
               <div class="foam foam-2"></div>
               <div class="footprints" id="footprints"></div>
@@ -455,27 +454,33 @@
           <span id="walkBtnText">산책 시작하기</span>
         </button>
 
-        <p class="walk-tip">천천히 걸어도 괜찮아요. 달빛은 기다려 줄 거예요.</p>
       </section>
 
     </main>
 
     <nav class="tabbar" id="tabbar">
-      <button class="tab is-active" data-tab="sleep">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 18.4V9.2c0-1 .9-1.8 2-1.8h12.8c1.1 0 2 .8 2 1.8v9.2"/><path d="M2.6 18.4h18.8"/><path d="M6.4 13.2v-3c0-.7.6-1.2 1.3-1.2h2.2c.7 0 1.3.5 1.3 1.2v3"/><path d="M16.6 7.4v-2"/><path d="M14 5.4h5"/></svg>
-        <span>잠자리</span>
-      </button>
-      <button class="tab" data-tab="diet">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16a8 8 0 0 1-16 0Z"/><path d="M8.4 7.6c0-1.2 1.6-1.2 1.6-2.4M12 7.2c0-1.2 1.6-1.2 1.6-2.4M15.6 7.6c0-1.2 1.6-1.2 1.6-2.4"/><path d="M4 19.2h16"/></svg>
-        <span>식단</span>
+      <button class="tab is-active" data-tab="walk">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="13.4" cy="4.4" r="2.1"/>
+          <path d="M13.4 7.6 11 12.6"/>
+          <path d="M11 12.6 7.6 14.4 6.2 19.4"/>
+          <path d="M11 12.6 14.2 15.2 14.8 20.2"/>
+          <path d="M13.4 7.8 16.6 10.2 19.4 9.8"/>
+          <path d="M16.2 12.4 19.6 14.6"/>
+        </svg>
+        <span>산책</span>
       </button>
       <button class="tab" data-tab="mood">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M8.8 14.4c.8 1.1 1.9 1.7 3.2 1.7s2.4-.6 3.2-1.7"/><path d="M9.4 9.6h.01M14.6 9.6h.01"/></svg>
         <span>기분</span>
       </button>
-      <button class="tab" data-tab="walk">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.2c2-3.6 4.6-5.4 8-5.4s6 1.8 8 5.4"/><circle cx="12" cy="6.4" r="2.6"/><path d="M12 9v4.2M9.6 17.4 12 13.2l2.4 4.2"/></svg>
-        <span>산책</span>
+      <button class="tab" data-tab="diet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16a8 8 0 0 1-16 0Z"/><path d="M8.4 7.6c0-1.2 1.6-1.2 1.6-2.4M12 7.2c0-1.2 1.6-1.2 1.6-2.4M15.6 7.6c0-1.2 1.6-1.2 1.6-2.4"/><path d="M4 19.2h16"/></svg>
+        <span>식단</span>
+      </button>
+      <button class="tab" data-tab="sleep">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 18.4V9.2c0-1 .9-1.8 2-1.8h12.8c1.1 0 2 .8 2 1.8v9.2"/><path d="M2.6 18.4h18.8"/><path d="M6.4 13.2v-3c0-.7.6-1.2 1.3-1.2h2.2c.7 0 1.3.5 1.3 1.2v3"/><path d="M16.6 7.4v-2"/><path d="M14 5.4h5"/></svg>
+        <span>잠자리</span>
       </button>
     </nav>
 
@@ -488,54 +493,41 @@
           <p class="cz-sub" id="czSub" hidden></p>
         </div>
 
-        <div class="cz-gender" id="optGender" role="group" aria-label="캐릭터 성별"></div>
-
         <div class="cz-stage">
           <div class="cz-halo"></div>
           <div class="cz-char" id="czChar"></div>
           <div class="cz-cloud"></div>
         </div>
 
-        <div class="cz-options">
-          <div class="opt-row">
-            <span class="opt-label">머리</span>
-            <div class="opt-chips" id="optHairStyle"></div>
-          </div>
-          <div class="opt-row">
-            <span class="opt-label">머리색</span>
-            <div class="opt-chips colors" id="optHairColor"></div>
-          </div>
-          <div class="opt-row">
-            <span class="opt-label">피부</span>
-            <div class="opt-chips colors" id="optSkin"></div>
-          </div>
-          <div class="opt-row">
-            <span class="opt-label">표정</span>
-            <div class="opt-chips" id="optEyes"></div>
-          </div>
-          <div class="opt-row">
-            <span class="opt-label">볼터치</span>
-            <div class="opt-chips" id="optBlush"></div>
-          </div>
-          <div class="opt-row">
-            <span class="opt-label">잠옷</span>
-            <div class="opt-chips" id="optOutfit"></div>
-          </div>
-          <div class="opt-row">
-            <span class="opt-label">머리장식</span>
-            <div class="opt-chips" id="optAcc"></div>
-          </div>
-          <div class="opt-row">
-            <span class="opt-label">소품</span>
-            <div class="opt-chips" id="optProp"></div>
-          </div>
-          <p class="cz-note">✦ 마음에 드는 조합으로 바로 시작해도 좋아요</p>
-          <div class="cz-presets" id="czPresets"></div>
-          <p class="cz-note small">언제든 오른쪽 위 버튼으로 다시 꾸밀 수 있어요</p>
+        <div class="cz-gender" id="optGender" role="group" aria-label="캐릭터 성별"></div>
+
+        <div class="cz-panel">
+          <section class="cz-group">
+            <h3 class="cz-group-head"><span class="cz-ico" aria-hidden="true">✂</span>헤어스타일</h3>
+            <div class="cz-grid" id="optHairStyle"></div>
+          </section>
+
+          <section class="cz-group">
+            <h3 class="cz-group-head"><span class="cz-ico" aria-hidden="true">☾</span>잠옷 스타일</h3>
+            <div class="cz-grid" id="optOutfit"></div>
+          </section>
+
+          <section class="cz-group">
+            <h3 class="cz-group-head"><span class="cz-ico" aria-hidden="true">◡</span>표정</h3>
+            <div class="cz-chips" id="optEyes"></div>
+          </section>
+
+          <section class="cz-group">
+            <h3 class="cz-group-head"><span class="cz-ico" aria-hidden="true">◍</span>머리색 · 피부</h3>
+            <div class="cz-swatches">
+              <div class="cz-chips colors" id="optHairColor"></div>
+              <div class="cz-chips colors" id="optSkin"></div>
+            </div>
+          </section>
         </div>
       </div>
       <div class="cz-footer">
-        <button class="cz-start" id="czStart">이대로 시작할게요</button>
+        <button class="cz-start" id="czStart">완료 <span aria-hidden="true">›</span></button>
       </div>
     </div>
 
@@ -678,9 +670,9 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </div>
 </div>
-<script src="js/char.js?v=6"></script>
-<script src="js/data.js?v=6"></script>
-<script src="js/audio.js?v=6"></script>
-<script src="js/app.js?v=6"></script>
+<script src="js/char.js?v=7"></script>
+<script src="js/data.js?v=7"></script>
+<script src="js/audio.js?v=7"></script>
+<script src="js/app.js?v=7"></script>
 </body>
 </html>
