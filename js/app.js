@@ -18,8 +18,8 @@
   /* ---------------- 상태 ---------------- */
   const defaultCharacter = {
     gender: 'girl',
-    hairStyle: 'bob', hairColor: 'chestnut', skin: 'peach', eyes: 'happy',
-    blush: true, outfit: 'star', acc: 'nightcap', prop: 'doll'
+    hairStyle: 'wave', hairColor: 'chestnut', skin: 'peach', eyes: 'awake',
+    blush: true, outfit: 'bunny'
   };
   const defaultState = {
     onboarded: false,
@@ -69,13 +69,20 @@
       const c = merged.character;
       if (!window.MoonChar) return merged;
       if (c.gender !== 'boy' && c.gender !== 'girl') c.gender = 'girl';
+      // v6 이전 값 → v7 치비 옷·머리로 옮겨 준다
+      const OLD_OUTFIT = { star: 0, cloud: 1, mint: 2, knit: 3 };
+      if (OLD_OUTFIT[c.outfit] !== undefined) c.outfit = window.MoonChar.outfits(c.gender)[OLD_OUTFIT[c.outfit]][0];
+      const OLD_GIRL_HAIR = { bob: 'short', long: 'wave', pony: 'bun', half: 'straight' };
+      const OLD_BOY_HAIR = { shortcut: 'sleek', dandy: 'dandy', part: 'wave', perm: 'perm' };
+      if (c.gender === 'girl' && OLD_GIRL_HAIR[c.hairStyle]) c.hairStyle = OLD_GIRL_HAIR[c.hairStyle];
+      if (c.gender === 'boy' && OLD_BOY_HAIR[c.hairStyle]) c.hairStyle = OLD_BOY_HAIR[c.hairStyle];
       const styles = window.MoonChar.styles[c.gender];
       if (!c.hairStyle || !styles.includes(c.hairStyle)) c.hairStyle = styles[0];
       if (!c.hairColor) c.hairColor = defaultCharacter.hairColor;
       if (!c.skin) c.skin = defaultCharacter.skin;
-      if (!c.outfit || !['star', 'cloud', 'mint', 'knit'].includes(c.outfit)) c.outfit = defaultCharacter.outfit;
-      if (!['nightcap', 'ribbon', 'starpin', 'none'].includes(c.acc)) c.acc = defaultCharacter.acc;
-      if (!['doll', 'book', 'mug', 'flower', 'none'].includes(c.prop)) c.prop = defaultCharacter.prop;
+      const outfits = window.MoonChar.outfits(c.gender).map(([k]) => k);
+      if (!c.outfit || !outfits.includes(c.outfit)) c.outfit = outfits[0];
+      delete c.acc; delete c.prop;
       if (!merged.meals) merged.meals = [];
       if (!merged.comforts) merged.comforts = [];
       return merged;
@@ -157,7 +164,8 @@
     $('#walkChar').innerHTML = window.MoonChar.render(charOpts({ mood, legs: true, prop: 'none' }));
   }
   function renderDeskChar() {
-    $('#deskChar').innerHTML = window.MoonChar.render(charOpts({ mood: 'awake', prop: 'none', legs: false }));
+    const el = $('#deskArt');
+    if (el) el.innerHTML = window.MoonChar.deskScene(charOpts());
   }
   function refreshCharacters() {
     renderBedChar(); renderWalkChar(); renderDeskChar(); buildDeskScene();
@@ -187,27 +195,8 @@
 
   const GENDER_OPTIONS = [['girl', '여자', '♀'], ['boy', '남자', '♂']];
   const HAIR_OPTIONS = {
-    girl: [['bob', '단발'], ['long', '긴 생머리'], ['pony', '포니테일'], ['half', '반묶음']],
-    boy: [['shortcut', '숏컷'], ['dandy', '댄디컷'], ['part', '가르마'], ['perm', '부드러운 펌']]
-  };
-
-  const PRESETS = {
-    girl: {
-      bob:  { gender: 'girl', hairStyle: 'bob',  hairColor: 'chestnut', skin: 'peach', eyes: 'happy',  blush: true, outfit: 'star',  acc: 'nightcap', prop: 'doll' },
-      long: { gender: 'girl', hairStyle: 'long', hairColor: 'cocoa',    skin: 'porcelain', eyes: 'sparkle', blush: true, outfit: 'cloud', acc: 'starpin', prop: 'book' },
-      half: { gender: 'girl', hairStyle: 'half', hairColor: 'milktea',  skin: 'beige', eyes: 'sleepy', blush: true, outfit: 'knit',  acc: 'ribbon', prop: 'mug' },
-      pony: { gender: 'girl', hairStyle: 'pony', hairColor: 'lavender', skin: 'peach', eyes: 'awake',  blush: true, outfit: 'mint',  acc: 'none', prop: 'flower' }
-    },
-    boy: {
-      dandy:    { gender: 'boy', hairStyle: 'dandy',    hairColor: 'cocoa',    skin: 'peach', eyes: 'awake',  blush: false, outfit: 'knit',  acc: 'none',    prop: 'book' },
-      shortcut: { gender: 'boy', hairStyle: 'shortcut', hairColor: 'chestnut', skin: 'beige', eyes: 'happy',  blush: false, outfit: 'mint',  acc: 'starpin', prop: 'none' },
-      part:     { gender: 'boy', hairStyle: 'part',     hairColor: 'ash',      skin: 'porcelain', eyes: 'awake', blush: false, outfit: 'cloud', acc: 'none', prop: 'mug' },
-      perm:     { gender: 'boy', hairStyle: 'perm',     hairColor: 'milktea',  skin: 'peach', eyes: 'sleepy', blush: false, outfit: 'star',  acc: 'none', prop: 'doll' }
-    }
-  };
-  const PRESET_LABELS = {
-    girl: [['bob', '포근 단발'], ['long', '달빛 생머리'], ['half', '구름 반묶음'], ['pony', '산들 포니테일']],
-    boy: [['dandy', '포근 댄디'], ['shortcut', '달빛 숏컷'], ['part', '별밤 가르마'], ['perm', '구름 펌']]
+    girl: [['wave', '긴 웨이브 뱅'], ['straight', '긴 생머리 풀뱅'], ['bun', '높은 당고머리'], ['short', '물결 단발']],
+    boy: [['wave', '가르마 푹신 웨이브'], ['sleek', '5:5 가르마'], ['dandy', '댄디 앞머리'], ['perm', '몽글 덮은 펌']]
   };
 
   const OPTIONS = {
@@ -215,18 +204,21 @@
     skin: [['porcelain', '밝은 살구'], ['peach', '살구'], ['beige', '웜 베이지'], ['cocoa', '코코아']],
     eyes: [['awake', '동그란 눈'], ['happy', '방긋'], ['sleepy', '졸린 눈'], ['sparkle', '반짝']],
     blush: [[true, '볼터치 있어요'], [false, '볼터치 없이']],
-    outfit: [['star', '별잠옷'], ['cloud', '구름잠옷'], ['mint', '민트 파자마'], ['knit', '포근 니트']],
-    acc: [['nightcap', '밤모자'], ['ribbon', '리본'], ['starpin', '별핀'], ['none', '없음']],
-    prop: [['doll', '곰인형'], ['book', '책'], ['mug', '머그컵'], ['flower', '작은 꽃'], ['none', '없음']]
   };
 
-  function hairChips() {
+  function hairCards() {
     return HAIR_OPTIONS[draft.gender].map(([v, l]) =>
-      `<button class="opt-chip" data-key="hairStyle" data-val="${v}">${l}</button>`).join('');
+      `<button class="opt-chip hair-card" data-key="hairStyle" data-val="${v}" aria-label="${l}" aria-pressed="false">
+        <span class="cz-thumb">${window.MoonChar.hairThumb(draft.gender, v, draft.hairColor, draft.skin)}</span>
+        <span class="cz-card-label">${l}</span>
+      </button>`).join('');
   }
-  function presetChips() {
-    return PRESET_LABELS[draft.gender].map(([k, l]) =>
-      `<button class="preset-chip" data-preset="${k}"><span class="preset-dot" style="background:${window.MoonChar.hairHex(PRESETS[draft.gender][k].hairColor)}"></span>${l}</button>`).join('');
+  function outfitCards() {
+    return window.MoonChar.outfits(draft.gender).map(([v, l]) =>
+      `<button class="opt-chip outfit-card" data-key="outfit" data-val="${v}" aria-label="${l}" aria-pressed="false">
+        <span class="cz-thumb">${window.MoonChar.outfitThumb(draft.gender, v, draft.skin)}</span>
+        <span class="cz-card-label">${window.MoonChar.outfitShort(draft.gender, v)}</span>
+      </button>`).join('');
   }
 
   function buildCustomizer() {
@@ -239,10 +231,6 @@
     $('#optSkin').innerHTML = OPTIONS.skin.map(([v, l]) =>
       `<button class="swatch" data-key="skin" data-val="${v}" title="${l}" aria-label="${l}" style="background:${window.MoonChar.skinHex(v)}"></button>`).join('');
     $('#optEyes').innerHTML = OPTIONS.eyes.map(([v, l]) => chip('eyes', v, l)).join('');
-    $('#optBlush').innerHTML = OPTIONS.blush.map(([v, l]) => chip('blush', v, l)).join('');
-    $('#optOutfit').innerHTML = OPTIONS.outfit.map(([v, l]) => chip('outfit', v, l)).join('');
-    $('#optAcc').innerHTML = OPTIONS.acc.map(([v, l]) => chip('acc', v, l)).join('');
-    $('#optProp').innerHTML = OPTIONS.prop.map(([v, l]) => chip('prop', v, l)).join('');
     syncCustomizer();
   }
 
@@ -250,15 +238,17 @@
     if (!HAIR_OPTIONS[draft.gender].some(([v]) => v === draft.hairStyle)) {
       draft.hairStyle = HAIR_OPTIONS[draft.gender][0][0];
     }
-    $('#optHairStyle').innerHTML = hairChips();
-    $('#czPresets').innerHTML = presetChips();
+    $('#optHairStyle').innerHTML = hairCards();
+    $('#optOutfit').innerHTML = outfitCards();
     $$('.gender-chip', $('#customizer')).forEach((b) => b.classList.toggle('active', b.dataset.gender === draft.gender));
     $$('.opt-chip, .swatch', $('#customizer')).forEach((btn) => {
       const k = btn.dataset.key;
       if (!k) return;
       let v = btn.dataset.val;
       if (k === 'blush') v = v === 'true';
-      btn.classList.toggle('active', draft[k] === v);
+      const on = draft[k] === v;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     renderCzChar();
   }
@@ -270,16 +260,9 @@
       if (draft.gender !== next) {
         draft.gender = next;
         draft.hairStyle = HAIR_OPTIONS[next][0][0];
-        draft.blush = next === 'girl';   // 남자 기본값은 볼터치 없이
-        if (next === 'boy' && draft.acc === 'ribbon') draft.acc = 'none';
+        draft.outfit = window.MoonChar.outfits(next)[0][0];
         syncCustomizer();
       }
-      return;
-    }
-    const p = e.target.closest('.preset-chip');
-    if (p) {
-      const preset = PRESETS[draft.gender][p.dataset.preset];
-      if (preset) { draft = { ...preset }; syncCustomizer(); }
       return;
     }
     const o = e.target.closest('.opt-chip, .swatch');
@@ -298,7 +281,7 @@
     $('#czTitle').textContent = czMode === 'onboard' ? '나를 닮은 친구를 만들어요' : '달빛 친구를 다시 꾸며요';
     $('#czSub').textContent = czMode === 'onboard' ? '' : '언제든 바꿀 수 있어요. 지금 마음에 드는 모습으로.';
     $('#czSub').hidden = czMode === 'onboard';
-    $('#czStart').textContent = czMode === 'onboard' ? '이대로 시작할게요' : '이대로 저장할게요';
+    $('#czStart').innerHTML = czMode === 'onboard' ? '이대로 시작할게요 <span aria-hidden="true">›</span>' : '완료 <span aria-hidden="true">›</span>';
     $('#customizer').hidden = false;
     $('#customizer').scrollTop = 0;
     syncCustomizer();
@@ -313,12 +296,13 @@
     refreshCharacters();
     toast(czMode === 'onboard' ? `${NAME} 님의 달빛 친구가 태어났어요` : '달빛 친구를 새로 꾸몄어요');
     if (czMode === 'onboard') {
-      switchTab('sleep');
+      switchTab('walk');
       setTimeout(() => openPoem(), 420);
     }
   });
 
   $('#settingsBtn').addEventListener('click', () => openCustomizer('edit'));
+  $('#poemTopBtn').addEventListener('click', () => openPoem());
 
   /* ================= 잠자리 ================= */
   function syncLights() {
@@ -356,84 +340,7 @@
   });
 
   /* ---------- 편지 ---------- */
-  const deskBackSVG = () => `
-    <svg viewBox="0 0 360 168" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="dwall" x1="0" y1="0" x2="0.3" y2="1">
-          <stop offset="0" stop-color="#3d3160"/><stop offset="1" stop-color="#2b2449"/>
-        </linearGradient>
-        <radialGradient id="dglow" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stop-color="#ffdfa6" stop-opacity=".85"/><stop offset="0.5" stop-color="#ffcf88" stop-opacity=".30"/>
-          <stop offset="1" stop-color="#ffcf88" stop-opacity="0"/>
-        </radialGradient>
-        <linearGradient id="dcone" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#ffe3ad" stop-opacity=".26"/><stop offset="1" stop-color="#ffe3ad" stop-opacity="0"/>
-        </linearGradient>
-      </defs>
-      <rect width="360" height="168" fill="url(#dwall)"/>
-      <circle cx="286" cy="64" r="92" fill="url(#dglow)"/>
-      <path d="M258 52h56l20 48h-96Z" fill="url(#dcone)"/>
-
-      <g opacity=".75">
-        <rect x="34" y="22" width="46" height="46" rx="10" fill="#3a2f58" stroke="#5c4c84" stroke-width="1.6"/>
-        <path d="m57 33 2.6 6.2 6.2 2.6-6.2 2.6-2.6 6.2-2.6-6.2-6.2-2.6 6.2-2.6Z" fill="#f3d99f" opacity=".85"/>
-        <circle cx="70" cy="57" r="1.4" fill="#f6e6c4" opacity=".7"/>
-        <circle cx="48" cy="52" r="1.1" fill="#f6e6c4" opacity=".55"/>
-      </g>
-
-      <ellipse cx="286" cy="104" rx="22" ry="5" fill="#4c3728" opacity=".55"/>
-      <rect x="283" y="72" width="6" height="32" rx="3" fill="#d3aa72"/>
-      <path d="M262 74h48l-7-22h-34Z" fill="#f8e0b0"/>
-      <path d="M262 74h48l-2 5h-44Z" fill="#eacb90"/>
-      <path d="M276 61h20" stroke="#fff6d8" stroke-width="3" opacity=".8" stroke-linecap="round"/>
-    </svg>`;
-
-  const deskFrontSVG = (skinBase, skinShade) => `
-    <svg viewBox="0 0 360 168" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="dwood" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#b07f56"/><stop offset="0.16" stop-color="#966644"/><stop offset="1" stop-color="#6d4934"/>
-        </linearGradient>
-      </defs>
-      <rect x="0" y="104" width="360" height="64" fill="url(#dwood)"/>
-      <rect x="0" y="104" width="360" height="5" fill="#c99665" opacity=".95"/>
-      <path d="M0 126h360M0 149h360" stroke="#5b3c2a" stroke-width="1.5" opacity=".32"/>
-      <path d="M28 116c26-3 42-2 66 1M236 138c24-4 44-4 66 0" stroke="#7d5338" stroke-width="1.3" opacity=".5" fill="none"/>
-
-      <g>
-        <rect x="12" y="84" width="46" height="10" rx="2.5" fill="#b9a0d8"/>
-        <rect x="16" y="94" width="42" height="10" rx="2.5" fill="#e7d3b6"/>
-        <rect x="20" y="104" width="38" height="9" rx="2.5" fill="#a9cdbd"/>
-        <path d="M58 66h13v21a4.5 4.5 0 0 1-4.5 4.5h-4A4.5 4.5 0 0 1 58 87Z" fill="#f0dfc4"/>
-        <path d="M71 71h3a4.5 4.5 0 0 1 0 9h-3" stroke="#e2cda9" stroke-width="2" fill="none"/>
-      </g>
-
-      <g transform="rotate(-3 168 132)">
-        <rect x="118" y="106" width="106" height="62" rx="4" fill="#fffbf0"/>
-        <rect x="118" y="106" width="106" height="62" rx="4" fill="none" stroke="#e7d8bd" stroke-width="1.2"/>
-        <path d="M128 122h86M128 131h86M128 140h58" stroke="#e7ddc9" stroke-width="1.2" opacity=".8"/>
-        <rect x="120" y="104" width="10" height="10" rx="2" fill="#f4c7cf" opacity=".6"/>
-      </g>
-      <g class="scribble" fill="none" stroke="#6b5878" stroke-width="1.7" stroke-linecap="round" opacity=".85">
-        <path d="M128 150c8-4 16 3 24-1s14 2 22-2"/>
-        <path d="M128 157c10-3 18 2 26-1"/>
-        <path d="M182 149c6-3 12 1 18-2"/>
-      </g>
-
-      <g class="writing-hand">
-        <path d="M191 137 224 105" stroke="#e0a95f" stroke-width="7" stroke-linecap="round"/>
-        <path d="M191 137 197 131" stroke="#4a3b45" stroke-width="6" stroke-linecap="round"/>
-        <path d="M224 105 228 101" stroke="#f0c98f" stroke-width="7" stroke-linecap="round"/>
-        <ellipse cx="205" cy="119" rx="9.4" ry="8" fill="${skinBase}" transform="rotate(-40 205 119)"/>
-        <circle cx="199" cy="124" r="3.1" fill="${skinBase}"/>
-        <ellipse cx="202" cy="115" rx="3" ry="2.2" fill="${skinShade}" opacity=".5"/>
-      </g>
-    </svg>`;
-
   function buildDeskScene() {
-    const skin = window.MoonChar.skinHex(state.character.skin);
-    $('#deskBg').innerHTML = deskBackSVG();
-    $('#deskFront').innerHTML = deskFrontSVG(skin, 'rgba(0,0,0,.16)');
     renderDeskChar();
   }
 
@@ -467,7 +374,8 @@
     $('#previewLabel').textContent = session.dayOffset ? `· ${base.getMonth() + 1}월 ${base.getDate()}일 밤` : '';
     $('#previewBadge').hidden = !session.dayOffset;
     $('#previewReset').hidden = !session.dayOffset;
-    $('#brandSub').textContent = session.dayOffset ? '내일 밤을 미리 보는 중' : `${NAME} 님의 포근한 밤`;
+    const bs = $('#brandSub');
+    if (bs) bs.textContent = session.dayOffset ? '내일 밤을 미리 보는 중' : `${NAME} 님의 포근한 밤`;
   }
 
   $('#letterSave').addEventListener('click', () => {
@@ -669,8 +577,7 @@
   $('#poemEnter').addEventListener('click', (e) => {
     e.stopPropagation();
     closePoem();
-    switchTab('sleep');
-    toast('포근한 밤이 기다리고 있어요');
+    switchTab('walk');
   });
   $('#poemSkip').addEventListener('click', (e) => {
     e.stopPropagation();
@@ -735,6 +642,50 @@
     });
   }
 
+  /* 직접 적은 메뉴도 이름 속 낱말로 칼로리·탄단지를 어림한다 */
+  const FOOD_GUESS = [
+    { keys: ['공기밥', '밥', '비빔밥', '볶음밥', '덮밥', '김밥', '주먹밥'], kcal: 320, carb: 62, protein: 7, fat: 4, emoji: '🍚' },
+    { keys: ['라면', '우동', '칼국수', '국수', '짜장', '짬뽕', '파스타', '스파게티'], kcal: 480, carb: 74, protein: 14, fat: 13, emoji: '🍜' },
+    { keys: ['찌개', '국', '탕', '스프', '전골'], kcal: 220, carb: 13, protein: 15, fat: 11, emoji: '🍲' },
+    { keys: ['불고기', '삼겹살', '갈비', '스테이크', '제육', '돈까스', '탕수육', '치킨', '닭갈비'], kcal: 520, carb: 18, protein: 33, fat: 32, emoji: '🍖' },
+    { keys: ['생선', '고등어', '연어', '참치', '조개', '새우', '오징어', '회'], kcal: 260, carb: 6, protein: 28, fat: 13, emoji: '🐟' },
+    { keys: ['계란', '달걀', '에그'], kcal: 90, carb: 1, protein: 7, fat: 6, emoji: '🥚' },
+    { keys: ['샐러드', '야채', '채소', '나물', '김치'], kcal: 110, carb: 11, protein: 3, fat: 5, emoji: '🥗' },
+    { keys: ['샌드위치', '토스트', '빵', '베이글', '크루아상'], kcal: 330, carb: 40, protein: 11, fat: 13, emoji: '🥪' },
+    { keys: ['피자'], kcal: 620, carb: 62, protein: 26, fat: 28, emoji: '🍕' },
+    { keys: ['버거', '햄버거'], kcal: 560, carb: 50, protein: 24, fat: 28, emoji: '🍔' },
+    { keys: ['떡볶이', '만두', '튀김', '핫도그'], kcal: 430, carb: 62, protein: 11, fat: 15, emoji: '🍢' },
+    { keys: ['과일', '사과', '바나나', '딸기', '포도', '귤', '수박'], kcal: 110, carb: 26, protein: 1, fat: 0, emoji: '🍎' },
+    { keys: ['요거트', '요구르트', '우유', '치즈'], kcal: 150, carb: 14, protein: 8, fat: 6, emoji: '🥛' },
+    { keys: ['커피', '라떼', '차', '주스', '음료', '탄산'], kcal: 90, carb: 16, protein: 2, fat: 2, emoji: '☕' },
+    { keys: ['과자', '쿠키', '케이크', '빙수', '초콜릿', '아이스크림'], kcal: 280, carb: 38, protein: 3, fat: 13, emoji: '🍪' },
+    { keys: ['술', '맥주', '소주', '와인'], kcal: 160, carb: 10, protein: 1, fat: 0, emoji: '🍶' }
+  ];
+
+  function estimateFood(text) {
+    const t = String(text);
+    const hit = FOOD_GUESS.find((g) => g.keys.some((k) => t.includes(k)));
+    const base = hit || { kcal: 350, carb: 45, protein: 16, fat: 13, emoji: '🍽' };
+    const n = Math.max(1, Math.min(3, Math.round(base.kcal / 260)));
+    /* 알려진 메뉴와 붙여 보기 — 비슷한 이름이면 그 영양값을 그대로 쓴다 */
+    const kcal = base.kcal;
+    const carb = Math.round(base.carb);
+    const protein = Math.round(base.protein);
+    const fat = Math.round(base.fat);
+    return {
+      id: 'custom-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+      name: String(text).slice(0, 40),
+      short: String(text).slice(0, 12),
+      emoji: base.emoji,
+      kcal, carb, protein, fat,
+      sodium: Math.round(protein * 38 + 180),
+      sugar: Math.round(carb * 0.12),
+      satfat: Math.round(fat * 0.35),
+      fiber: Math.max(1, Math.round(carb * 0.08)),
+      custom: true
+    };
+  }
+
   function renderMealTabs() {
     $$('.meal-tab').forEach((t) => {
       const slot = t.dataset.slot;
@@ -789,8 +740,16 @@
   $('#menuAddBtn').addEventListener('click', () => {
     const text = $('#menuInput').value.trim();
     if (!text) { toast('먹은 메뉴를 적어 주세요'); return; }
-    const food = matchFood(text);
-    if (!food) { toast('아래 메뉴에서 골라 주시면 더 잘 계산할 수 있어요'); return; }
+    const hit = matchFood(text);
+    let food;
+    if (hit && text.length <= hit.short.length + 2) {
+      food = hit;                                   // 짧게 적은 이름은 그대로
+    } else if (hit) {
+      /* 긴 문장 속에 아는 메뉴가 들어 있으면 그 영양값을 빌려 오되 이름은 내가 적은 대로 */
+      food = { ...hit, id: hit.id + '-' + Date.now(), name: text.slice(0, 40), short: text.slice(0, 12) };
+    } else {
+      food = estimateFood(text);
+    }
     addMealFood(food);
     $('#menuInput').value = '';
   });
@@ -1342,6 +1301,62 @@
       fp += `<i style="left:${12 + i * 12}%;opacity:${(0.35 + (i % 3) * 0.15).toFixed(2)}"></i>`;
     }
     $('#footprints').innerHTML = fp;
+    buildSeaScroll();
+  }
+
+  /* ---------- 밤바다 배경 스크롤 (걷는 속도에 맞춰 왼쪽으로 흐른다) ---------- */
+  function buildSeaScroll() {
+    const far = $('#seaFar');
+    const sand = $('#sandTrack');
+    if (!far || !sand) return;
+
+    /* 먼 바다 실루엣 — 등대 · 작은 섬 · 부표 (한 폭 390, 두 번 이어 붙여 끊김 없이) */
+    const farArt = `
+      <g>
+        <path d="M28 58c6-9 16-13 26-11 3-6 10-9 17-7 8 2 12 9 12 18Z" fill="#1b2a4d"/>
+        <path d="M74 26h7l3 24H71Z" fill="#2a3c62"/>
+        <path d="M70 20h15v7H70ZM74 12h7v8h-7Z" fill="#33486f"/>
+        <rect x="74" y="13" width="7" height="6" rx="1" fill="#ffe6a8" opacity=".85"/>
+        <path d="M81 15 104 6 104 24Z" fill="#ffe6a8" opacity=".14"/>
+        <path d="M74 14h7" stroke="#ffefc4" stroke-width="1"/>
+        <path d="M160 58c4-7 11-10 18-8 2-4 7-6 12-4 5 1 8 6 8 12Z" fill="#1b2a4d"/>
+        <path d="M176 40c3-5 9-6 12-1" stroke="#22345a" stroke-width="2" fill="none"/>
+        <g transform="translate(246 44)">
+          <path d="M0 6h9l-1.6 9H1.6Z" fill="#2d4068"/>
+          <path d="M0 6h9" stroke="#ffe6a8" stroke-width="1.4"/>
+          <path d="M4.5 6V1" stroke="#33486f" stroke-width="1.2"/>
+          <circle cx="4.5" cy="1" r="1.6" fill="#ffe6a8" opacity=".9"/>
+        </g>
+        <path d="M300 58c8-4 22-4 30 0Z" fill="#1b2a4d"/>
+        <rect x="316" y="38" width="2" height="14" fill="#22345a"/>
+        <path d="M318 38l10 4-10 4Z" fill="#3a4c74" opacity=".8"/>
+      </g>`;
+    far.innerHTML = `<svg class="far-svg" viewBox="0 0 780 60" preserveAspectRatio="xMinYMax slice" aria-hidden="true">
+      <g>${farArt}</g><g transform="translate(390 0)">${farArt}</g>
+    </svg>`;
+
+    /* 모래사장 — 발자국 · 조개 · 작은 돌 · 불가사리 */
+    const shell = (x, y, s, rot) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
+      <path d="M0 0c-5-1-8-5-8-9 0-2 1-3 3-3 4 0 9 4 9 8 0 2-2 4-4 4Z" fill="#b39ab4" opacity=".75"/>
+      <path d="M0 0c5-1 8-5 8-9 0-2-1-3-3-3-4 0-9 4-9 8 0 2 2 4 4 4Z" fill="#c7b0c4" opacity=".7"/>
+      <path d="M0 -1v-8M-4 -2l-3-5M4 -2l3-5" stroke="#8d7791" stroke-width="1" opacity=".7"/></g>`;
+    const pebble = (x, y, s) => `<ellipse cx="${x}" cy="${y}" rx="${8 * s}" ry="${4.6 * s}" fill="#665573" opacity=".55"/>`;
+    const starfish = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="#bfa2ad" opacity=".7">
+      <path d="M0-9 2.6-3 9-2.6 4 1.6 5.6 8 0 4.6-5.6 8-4 1.6-9-2.6-2.6-3Z"/></g>`;
+    const print = (x, y, rot) => `<g transform="translate(${x} ${y}) rotate(${rot})" fill="#5a4a66" opacity=".5">
+      <ellipse cx="0" cy="0" rx="3.4" ry="5.4"/><ellipse cx="0" cy="-6.6" rx="2" ry="2.4"/></g>`;
+    let sandArt = '';
+    for (let i = 0; i < 8; i++) {
+      const x = 18 + i * 48;
+      sandArt += print(x, 40 + (i % 2) * 3, i % 2 ? 10 : -8);
+      sandArt += print(x + 13, 62 + (i % 3) * 2, i % 2 ? -12 : 8);
+    }
+    sandArt += pebble(40, 88, 1) + pebble(126, 96, .8) + pebble(214, 84, 1.1) + pebble(302, 94, .9) + pebble(360, 78, .8);
+    sandArt += shell(96, 92, 1, -14) + shell(178, 76, .8, 18) + shell(268, 96, 1.1, -6) + shell(340, 70, .75, 22);
+    sandArt += starfish(140, 66, 1) + starfish(244, 90, .8) + starfish(320, 100, .9);
+    sand.innerHTML = `<svg class="sand-svg" viewBox="0 0 780 108" preserveAspectRatio="xMinYMax slice" aria-hidden="true">
+      <g>${sandArt}</g><g transform="translate(390 0)">${sandArt}</g>
+    </svg>`;
   }
 
   function setWalkTheme(theme) {
@@ -1361,7 +1376,16 @@
   }
 
   function walkTick() {
-    const elapsed = Math.floor((Date.now() - session.walk.start) / 1000);
+    /* startedAt 이 0/없음/미래인 경우에도 절대 폭주하지 않게 방어 */
+    const start = Number(session.walk.start) || 0;
+    const now = Date.now();
+    let elapsed = 0;
+    if (session.walk.running && start > 0 && start <= now + 60000) {
+      elapsed = Math.max(0, Math.floor((now - start) / 1000));
+      elapsed = Math.min(elapsed, 60 * 60 * 12);      // 하루 반나절 넘는 값은 버린다
+    } else {
+      elapsed = Math.max(0, Math.round(Number(session.walk.elapsed) || 0));
+    }
     session.walk.elapsed = elapsed;
     session.walk.steps = Math.round(elapsed * 1.8);
     const baseSteps = state.walk.date === dkey(new Date()) ? state.walk.steps : 0;
@@ -1529,7 +1553,9 @@
 
   function startWalk() {
     session.walk.running = true;
-    if (!session.walk.start) session.walk.start = Date.now() - session.walk.elapsed * 1000;
+    const resume = Math.max(0, Math.min(Number(session.walk.elapsed) || 0, 60 * 60 * 12));
+    session.walk.elapsed = resume;
+    session.walk.start = Date.now() - resume * 1000;
     $('#walkScene').dataset.walking = 'true';
     $('#walkToggle').classList.add('is-walking');
     $('#walkBtnText').textContent = '잠시 쉬기';
@@ -1545,6 +1571,7 @@
   }
 
   function stopWalk() {
+    const gained = Math.max(0, Math.round(Number(session.walk.steps) || 0));
     session.walk.running = false;
     clearInterval(session.walk.timer);
     clearInterval(bubbleLoop);
@@ -1552,7 +1579,7 @@
     $('#walkToggle').classList.remove('is-walking');
     $('#walkBtnText').textContent = '다시 산책하기';
     if (state.walk.date !== dkey(new Date())) state.walk = { date: dkey(new Date()), steps: 0 };
-    state.walk.steps += session.walk.steps;
+    state.walk.steps = Math.max(0, Math.round((Number(state.walk.steps) || 0) + gained));
     session.walk.start = 0;
     session.walk.steps = 0;
     session.walk.elapsed = 0;
