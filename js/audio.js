@@ -5,10 +5,11 @@
    ============================================================ */
 (function () {
   const BASE = 'assets/audio/';
+  const VER = '?v=7';          // 교체된 녹음 파일이 캐시에 가리지 않도록
   // 파일마다 녹음 음량이 달라 체감 크기를 맞춘 재생 트림
   const TRIM = {
     rain: 1.0, fire: 1.9, sea: 1.05, forest: 0.9,
-    poem: 1.15, lullaby: 1.2, cry: 1.35
+    poem: 0.95, lullaby: 1.2, cry: 1.35
   };
   const FADE_IN = 1.1;      // 초
   const FADE_OUT = 0.4;     // 초
@@ -54,7 +55,7 @@
       if (this.buffers[type]) return Promise.resolve(this.buffers[type]);
       if (this.loading[type]) return this.loading[type];
       const ctx = this.ensure();
-      const url = BASE + type + '.mp3';
+      const url = BASE + type + '.mp3' + VER;
       const p = fetch(url)
         .then((res) => {
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -116,7 +117,7 @@
     /* 파일 로드·디코딩이 안 되는 환경(예: file://)을 위한 폴백 */
     _elementFallback(type, voice) {
       try {
-        const el = new Audio(BASE + type + '.mp3');
+        const el = new Audio(BASE + type + '.mp3' + VER);
         el.loop = true;
         el.preload = 'auto';
         const src = this.ctx.createMediaElementSource(el);
