@@ -1,19 +1,31 @@
 /* ============================================================
-   달빛 사운드 · Web Audio API 로 실제 생성하는 ASMR 3종
+   달빛 사운드 — 실제 CC0 녹음 파일을 AudioBuffer로 갭리스 루프 재생
+   · assets/audio/{rain,fire,lullaby,poem,forest,sea,cry}.mp3
+   · 희망빛 차임·종이 소리는 Web Audio로 그때그때 합성
    ============================================================ */
 (function () {
-  const LULLABY = [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25, 587.33, 523.25,
-                   493.88, 523.25, 587.33, 659.25, 587.33, 493.88, 440, 493.88];
+  const BASE = 'assets/audio/';
+  // 파일마다 녹음 음량이 달라 체감 크기를 맞춘 재생 트림
+  const TRIM = {
+    rain: 1.0, fire: 1.9, sea: 1.05, forest: 0.9,
+    poem: 1.15, lullaby: 1.2, cry: 1.35
+  };
+  const FADE_IN = 1.1;      // 초
+  const FADE_OUT = 0.4;     // 초
 
   class MoonAudio {
     constructor() {
       this.ctx = null;
       this.master = null;
       this.voice = null;
-      this.sources = [];
-      this.timers = [];
+      this.source = null;
+      this.element = null;      // <audio> 폴백
+      this.elementSource = null;
+      this.buffers = {};        // type → AudioBuffer (디코딩 캐시)
+      this.loading = {};        // type → Promise
       this.volume = 0.55;
       this.current = null;
+      this.usingElementFor = null;
     }
 
     ensure() {
@@ -21,7 +33,7 @@
         const AC = window.AudioContext || window.webkitAudioContext;
         this.ctx = new AC();
         this.master = this.ctx.createGain();
-        this.master.gain.value = this.volume;
+        this.master.gain.value = this.volume * 0.9;
         this.master.connect(this.ctx.destination);
       }
       return this.ctx;
@@ -32,45 +44,49 @@
       if (this.master && this.ctx) {
         this.master.gain.setTargetAtTime(this.volume * 0.9, this.ctx.currentTime, 0.1);
       }
-    }
-
-    _noise(seconds, kind) {
-      const ctx = this.ctx;
-      const len = Math.floor(ctx.sampleRate * seconds);
-      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-      const d = buf.getChannelData(0);
-      let last = 0;
-      for (let i = 0; i < len; i++) {
-        const w = Math.random() * 2 - 1;
-        if (kind === 'brown') {
-          last = (last + 0.018 * w) / 1.018;
-          d[i] = last * 3.2;
-        } else {
-          d[i] = w;
-        }
+      if (this.element) {
+        this.element.volume = 1;   // 볼륨은 master 게인이 담당
       }
-      return buf;
     }
 
-    _loopNoise(seconds, kind) {
-      const src = this.ctx.createBufferSource();
-      src.buffer = this._noise(seconds, kind);
-      src.loop = true;
-      src.start();
-      this.sources.push(src);
-      return src;
-    }
-
-    _timer(fn, ms) {
-      const id = setInterval(fn, ms);
-      this.timers.push(id);
-      return id;
+    /* ---------- 파일 로드(1회) + 디코딩 캐시 ---------- */
+    load(type) {
+      if (this.buffers[type]) return Promise.resolve(this.buffers[type]);
+      if (this.loading[type]) return this.loading[type];
+      const ctx = this.ensure();
+      const url = BASE + type + '.mp3';
+      const p = fetch(url)
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.arrayBuffer();
+        })
+        .then((buf) => new Promise((resolve, reject) => {
+          // Safari 구형 콜백 시그니처도 함께 지원
+          const ret = ctx.decodeAudioData(buf, resolve, reject);
+          if (ret && typeof ret.then === 'function') ret.then(resolve, reject);
+        }))
+        .then((buffer) => {
+          this.buffers[type] = buffer;
+          delete this.loading[type];
+          return buffer;
+        })
+        .catch((err) => {
+          delete this.loading[type];
+          this.lastError = `${type}: ${err && err.message ? err.message : err}`;
+          return null;
+        });
+      this.loading[type] = p;
+      return p;
     }
 
     async play(type) {
+      if (!TRIM[type]) { this.stop(); return null; }
       const ctx = this.ensure();
       if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) {} }
-      this.stop();
+
+      if (this.current === type && (this.source || this.element)) return this.current;
+
+      this.stop(type);
       this.current = type;
 
       const voice = ctx.createGain();
@@ -78,176 +94,172 @@
       voice.connect(this.master);
       this.voice = voice;
       const t = ctx.currentTime;
-      voice.gain.exponentialRampToValueAtTime(1, t + 0.9);
+      voice.gain.setValueAtTime(0.0001, t);
+      voice.gain.linearRampToValueAtTime(TRIM[type], t + FADE_IN);
 
-      if (type === 'rain') this._rain(voice);
-      else if (type === 'fire') this._fire(voice);
-      else if (type === 'lullaby') this._lullaby(voice);
-      else if (type === 'poem') this._poem(voice);
-      else if (type === 'forest') this._forest(voice);
-      else if (type === 'sea') this._sea(voice);
-      else { this.current = null; return; }
+      const buffer = await this.load(type);
+      if (this.current !== type) return this.current;   // 로딩 중 다른 소리로 바뀜
+
+      if (buffer) {
+        const src = ctx.createBufferSource();
+        src.buffer = buffer;
+        src.loop = true;
+        src.connect(voice);
+        src.start(0);
+        this.source = src;
+      } else {
+        this._elementFallback(type, voice);              // 디코딩 실패 시 <audio>
+      }
       return this.current;
     }
 
-    _rain(out) {
-      const ctx = this.ctx;
-      const src = this._loopNoise(2.6, 'white');
-      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 620;
-      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 7200;
-      const g = ctx.createGain(); g.gain.value = 0.0001;
-      src.connect(hp).connect(lp).connect(g).connect(out);
-      g.gain.exponentialRampToValueAtTime(0.30, ctx.currentTime + 1.4);
+    /* 파일 로드·디코딩이 안 되는 환경(예: file://)을 위한 폴백 */
+    _elementFallback(type, voice) {
+      try {
+        const el = new Audio(BASE + type + '.mp3');
+        el.loop = true;
+        el.preload = 'auto';
+        const src = this.ctx.createMediaElementSource(el);
+        src.connect(voice);
+        el.play().catch(() => {});
+        this.element = el;
+        this.elementSource = src;
+        this.usingElementFor = type;
+      } catch (e) {
+        this.lastError = `${type}: element fallback failed`;
+      }
+    }
 
-      // 빗방울
-      this._timer(() => {
-        if (Math.random() > 0.55) return;
+    /* 재생 중인 배경음 정지(다음 play가 있으면 그 소리로 자연스럽게 전환) */
+    stop(keepTypeForSwitch) {
+      this.current = null;
+      const ctx = this.ctx;
+      const voice = this.voice;
+      const source = this.source;
+      const el = this.element;
+      const elSrc = this.elementSource;
+      this.voice = null;
+      this.source = null;
+      this.element = null;
+      this.elementSource = null;
+      this.usingElementFor = null;
+
+      if (el) { try { el.pause(); } catch (e) {} }
+      if (elSrc) { try { elSrc.disconnect(); } catch (e) {} }
+
+      if (voice && ctx) {
         const t = ctx.currentTime;
-        const o = ctx.createOscillator();
-        const og = ctx.createGain();
-        o.type = 'sine';
-        o.frequency.value = 900 + Math.random() * 1800;
-        og.gain.setValueAtTime(0.0001, t);
-        og.gain.exponentialRampToValueAtTime(0.028, t + 0.008);
-        og.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
-        o.connect(og).connect(out);
-        o.start(t); o.stop(t + 0.2);
-      }, 140);
-
-      // 아주 느린 파도 같은 결
-      const lfo = ctx.createOscillator(); lfo.frequency.value = 0.09;
-      const lg = ctx.createGain(); lg.gain.value = 0.05;
-      lfo.connect(lg).connect(g.gain);
-      lfo.start();
-      this.sources.push(lfo);
+        try {
+          voice.gain.cancelScheduledValues(t);
+          voice.gain.setValueAtTime(Math.max(0.0001, voice.gain.value), t);
+          voice.gain.linearRampToValueAtTime(0.0001, t + FADE_OUT);
+        } catch (e) {}
+        setTimeout(() => {
+          if (source) { try { source.stop(); } catch (e) {} try { source.disconnect(); } catch (e) {} }
+          try { voice.disconnect(); } catch (e) {}
+        }, FADE_OUT * 1000 + 80);
+      } else if (source) {
+        try { source.stop(); } catch (e) {}
+        try { source.disconnect(); } catch (e) {}
+      }
+      void keepTypeForSwitch;
     }
 
-    _fire(out) {
-      const ctx = this.ctx;
-      const src = this._loopNoise(3, 'brown');
-      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 760;
-      const g = ctx.createGain(); g.gain.value = 0.0001;
-      src.connect(lp).connect(g).connect(out);
-      g.gain.exponentialRampToValueAtTime(0.42, ctx.currentTime + 1.2);
-
-      // 장작 타는 소리
-      this._timer(() => {
-        if (Math.random() > 0.62) return;
-        const t = ctx.currentTime;
-        const n = ctx.createBufferSource();
-        n.buffer = this._noise(0.06, 'white');
-        const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1400 + Math.random() * 2200; bp.Q.value = 1.2;
-        const ng = ctx.createGain();
-        ng.gain.setValueAtTime(0.0001, t);
-        ng.gain.exponentialRampToValueAtTime(0.05 + Math.random() * 0.05, t + 0.006);
-        ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
-        n.connect(bp).connect(ng).connect(out);
-        n.start(t);
-      }, 110);
-    }
-
-    _lullaby(out) {
-      const ctx = this.ctx;
-      let i = 0;
-
-      // 낮게 깔리는 포근한 패드
-      const pad = ctx.createOscillator();
-      const padGain = ctx.createGain();
-      pad.type = 'sine'; pad.frequency.value = 130.81;
-      padGain.gain.value = 0.0001;
-      pad.connect(padGain).connect(out);
-      padGain.gain.exponentialRampToValueAtTime(0.035, ctx.currentTime + 1.5);
-      pad.start();
-      this.sources.push(pad);
-
-      const note = () => {
-        const t = ctx.currentTime + 0.05;
-        const f = LULLABY[i % LULLABY.length];
-        i++;
-        const env = ctx.createGain();
-        env.gain.setValueAtTime(0.0001, t);
-        env.gain.exponentialRampToValueAtTime(0.16, t + 0.015);
-        env.gain.exponentialRampToValueAtTime(0.0001, t + 2.1);
-        env.connect(out);
-
-        const o1 = ctx.createOscillator(); o1.type = 'triangle'; o1.frequency.value = f;
-        const o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = f * 2.003;
-        const g2 = ctx.createGain(); g2.gain.value = 0.32;
-        o1.connect(env);
-        o2.connect(g2).connect(env);
-        o1.start(t); o2.start(t);
-        o1.stop(t + 2.2); o2.stop(t + 2.2);
-      };
-      note();
-      this._timer(note, 1150);
-    }
-
-    /* 걸음 효과음 — 숲길(흙·낙엽) / 밤바다(모래) */
+    /* ---------- 발걸음 ---------- */
     async step(kind) {
       this.stepCount = (this.stepCount || 0) + 1;   // 검증용 카운터
       const ctx = this.ensure();
       if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) {} }
       if (!this.stepBus) {
         this.stepBus = ctx.createGain();
-        this.stepBus.gain.value = 0.9;
+        this.stepBus.gain.value = 0.95;
         this.stepBus.connect(this.master);
       }
-      const t = ctx.currentTime + 0.005;
+      const t = ctx.currentTime + 0.004;
+      const bus = this.stepBus;
 
       if (kind === 'sand') {
-        // 모래 사박사박 — 아주 짧은 고주파 알갱이 두어 개
-        for (let i = 0; i < 2; i += 1) {
-          const at = t + i * 0.035;
-          const n = ctx.createBufferSource();
-          n.buffer = this._noise(0.09, 'white');
-          const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2100;
-          const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 3500; bp.Q.value = 0.9;
-          const g = ctx.createGain();
-          g.gain.setValueAtTime(0.0001, at);
-          g.gain.exponentialRampToValueAtTime(i ? 0.026 : 0.04, at + 0.008);
-          g.gain.exponentialRampToValueAtTime(0.0001, at + 0.085);
-          n.connect(hp).connect(bp).connect(g).connect(this.stepBus);
-          n.start(at);
-        }
-        // 살짝 가라앉는 발 디딤
+        // 모래 사박사박 — 낮게 가라앉는 디딤 + 고르게 흩어지는 알갱이
         const th = ctx.createOscillator();
         const tg = ctx.createGain();
+        tg.gain.value = 0.0001;                 // 소스가 시작되기 전 기본 1.0 게인으로 새지 않게
         th.type = 'sine';
-        th.frequency.setValueAtTime(118, t);
-        th.frequency.exponentialRampToValueAtTime(70, t + 0.09);
+        th.frequency.setValueAtTime(128, t);
+        th.frequency.exponentialRampToValueAtTime(74, t + 0.1);
         tg.gain.setValueAtTime(0.0001, t);
-        tg.gain.exponentialRampToValueAtTime(0.045, t + 0.012);
-        tg.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
-        th.connect(tg).connect(this.stepBus);
-        th.start(t); th.stop(t + 0.14);
+        tg.gain.exponentialRampToValueAtTime(0.16, t + 0.012);
+        tg.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+        th.connect(tg).connect(bus);
+        th.start(t); th.stop(t + 0.15);
+
+        for (let i = 0; i < 3; i += 1) {
+          const at = t + i * 0.028 + Math.random() * 0.012;
+          const n = ctx.createBufferSource();
+          n.buffer = this._noise(0.11, 'white');
+          const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1800;
+          const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 3200 + Math.random() * 900; bp.Q.value = 1.0;
+          const g = ctx.createGain();
+          g.gain.value = 0.0001;
+          g.gain.setValueAtTime(0.0001, at);
+          g.gain.exponentialRampToValueAtTime(i === 0 ? 0.22 : 0.16, at + 0.009);
+          g.gain.exponentialRampToValueAtTime(0.0001, at + 0.09);
+          n.connect(hp).connect(bp).connect(g).connect(bus);
+          n.start(at);
+        }
+        // 모래알이 흩어지는 잔결
+        const f = ctx.createBufferSource();
+        f.buffer = this._noise(0.16, 'white');
+        const fh = ctx.createBiquadFilter(); fh.type = 'highpass'; fh.frequency.value = 5200;
+        const fg = ctx.createGain();
+        fg.gain.value = 0.0001;
+        fg.gain.setValueAtTime(0.0001, t);
+        fg.gain.exponentialRampToValueAtTime(0.05, t + 0.05);
+        fg.gain.exponentialRampToValueAtTime(0.0001, t + 0.17);
+        f.connect(fh).connect(fg).connect(bus);
+        f.start(t);
         return;
       }
 
-      // 흙길·낙엽 — 낮게 깔리는 바스락
-      const n = ctx.createBufferSource();
-      n.buffer = this._noise(0.16, 'brown');
-      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1000;
-      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 0.6;
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.105, t + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
-      n.connect(lp).connect(bp).connect(g).connect(this.stepBus);
-      n.start(t);
-      // 발 디딤의 낮은 울림
+      // 흙길 — 따뜻하게 가라앉는 발 디딤
       const th = ctx.createOscillator();
       const tg = ctx.createGain();
+      tg.gain.value = 0.0001;
       th.type = 'sine';
       th.frequency.setValueAtTime(96, t);
-      th.frequency.exponentialRampToValueAtTime(62, t + 0.1);
+      th.frequency.exponentialRampToValueAtTime(56, t + 0.12);
       tg.gain.setValueAtTime(0.0001, t);
-      tg.gain.exponentialRampToValueAtTime(0.05, t + 0.014);
-      tg.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
-      th.connect(tg).connect(this.stepBus);
-      th.start(t); th.stop(t + 0.15);
+      tg.gain.exponentialRampToValueAtTime(0.30, t + 0.014);
+      tg.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+      th.connect(tg).connect(bus);
+      th.start(t); th.stop(t + 0.18);
+
+      // 낙엽·흙이 바스락거리는 소리
+      const n = ctx.createBufferSource();
+      n.buffer = this._noise(0.18, 'brown');
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500 + Math.random() * 500; bp.Q.value = 0.7;
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 420;
+      const g = ctx.createGain();
+      g.gain.value = 0.0001;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.24, t + 0.014);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.19);
+      n.connect(hp).connect(bp).connect(g).connect(bus);
+      n.start(t);
+
+      // 마른 잎 부스러지는 짧은 결
+      const creak = ctx.createBufferSource();
+      creak.buffer = this._noise(0.08, 'white');
+      const cb = ctx.createBiquadFilter(); cb.type = 'bandpass'; cb.frequency.value = 2600; cb.Q.value = 1.6;
+      const cg = ctx.createGain();
+      cg.gain.value = 0.0001;
+      cg.gain.setValueAtTime(0.0001, t);
+      cg.gain.exponentialRampToValueAtTime(0.09, t + 0.03);
+      cg.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+      creak.connect(cb).connect(cg).connect(bus);
+      creak.start(t);
     }
 
-    /* 별빛 차임 — 희망빛 반짝일 때 */
+    /* 별빛 차임 — 희망빛 반짝일 때 (기존 음색 유지) */
     async chime() {
       const ctx = this.ensure();
       if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) {} }
@@ -287,7 +299,6 @@
         n.connect(bp).connect(g).connect(this.master);
         n.start(at);
       }
-      // 술렁이는 종이 결
       const s2 = ctx.createBufferSource();
       s2.buffer = this._noise(0.5, 'brown');
       const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1700;
@@ -326,136 +337,22 @@
       n.start(t);
     }
 
-    /* 밤 시 화면 — 포근한 자장가/오르골 패드 */
-    _poem(out) {
+    _noise(seconds, kind) {
       const ctx = this.ctx;
-      // 낮게 깔리는 따뜻한 패드 (C3 - G3 - C4)
-      [130.81, 196.0, 261.63].forEach((f, i) => {
-        const o = ctx.createOscillator();
-        o.type = 'sine'; o.frequency.value = f;
-        const g = ctx.createGain(); g.gain.value = 0.0001;
-        o.connect(g).connect(out);
-        g.gain.exponentialRampToValueAtTime(0.02 / (i + 1) + 0.008, ctx.currentTime + 2.2);
-        o.start();
-        this.sources.push(o);
-      });
-
-      // 오르골 — 아주 느린 펜타토닉 아르페지오
-      const BELL = [523.25, 659.25, 783.99, 880, 1046.5, 880, 783.99, 659.25];
-      let i = 0;
-      const note = () => {
-        const t = ctx.currentTime + 0.04;
-        const f = BELL[i % BELL.length];
-        i += 1;
-        const env = ctx.createGain();
-        env.gain.setValueAtTime(0.0001, t);
-        env.gain.exponentialRampToValueAtTime(0.072, t + 0.03);
-        env.gain.exponentialRampToValueAtTime(0.0001, t + 3.4);
-        env.connect(out);
-        const o1 = ctx.createOscillator(); o1.type = 'sine'; o1.frequency.value = f;
-        const o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = f * 2.01;
-        const g2 = ctx.createGain(); g2.gain.value = 0.14;
-        o1.connect(env);
-        o2.connect(g2).connect(env);
-        o1.start(t); o2.start(t);
-        o1.stop(t + 3.5); o2.stop(t + 3.5);
-      };
-      note();
-      this._timer(note, 1750);
-    }
-
-    /* 달빛 숲길 — 산들바람 + 은은한 풀벌레 */
-    _forest(out) {
-      const ctx = this.ctx;
-      // 바람
-      const wind = this._loopNoise(4.2, 'brown');
-      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 880;
-      const wg = ctx.createGain(); wg.gain.value = 0.0001;
-      wind.connect(lp).connect(wg).connect(out);
-      wg.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + 1.8);
-      const lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 0.07;
-      const lg = ctx.createGain(); lg.gain.value = 0.085;
-      lfo.connect(lg).connect(wg.gain);
-      lfo.start();
-      this.sources.push(lfo);
-
-      // 나뭇잎 스치는 높은 결
-      const leaves = this._loopNoise(2.4, 'white');
-      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2500; bp.Q.value = 0.7;
-      const lgain = ctx.createGain(); lgain.gain.value = 0.0001;
-      leaves.connect(bp).connect(lgain).connect(out);
-      lgain.gain.exponentialRampToValueAtTime(0.028, ctx.currentTime + 2.4);
-
-      // 풀벌레 — 두어 번 울다 그치는 귀뚜라미
-      this._timer(() => {
-        if (Math.random() > 0.62) return;
-        const t = ctx.currentTime;
-        const base = 3300 + Math.random() * 1400;
-        const n = 2 + Math.floor(Math.random() * 3);
-        for (let k = 0; k < n; k += 1) {
-          const at = t + k * 0.1;
-          const o = ctx.createOscillator();
-          o.type = 'triangle'; o.frequency.value = base + (Math.random() * 60 - 30);
-          const og = ctx.createGain();
-          og.gain.setValueAtTime(0.0001, at);
-          og.gain.exponentialRampToValueAtTime(0.011 + Math.random() * 0.008, at + 0.01);
-          og.gain.exponentialRampToValueAtTime(0.0001, at + 0.075);
-          o.connect(og).connect(out);
-          o.start(at); o.stop(at + 0.09);
+      const len = Math.max(1, Math.floor(ctx.sampleRate * seconds));
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        if (kind === 'brown') {
+          last = (last + 0.018 * w) / 1.018;
+          d[i] = last * 3.2;
+        } else {
+          d[i] = w;
         }
-      }, 900);
-    }
-
-    /* 밤바다 — 부드럽게 밀려오고 빠지는 파도 */
-    _sea(out) {
-      const ctx = this.ctx;
-      // 파도 몸통
-      const wave = this._loopNoise(5, 'brown');
-      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1150;
-      const wg = ctx.createGain(); wg.gain.value = 0.0001;
-      wave.connect(lp).connect(wg).connect(out);
-      wg.gain.exponentialRampToValueAtTime(0.19, ctx.currentTime + 2.2);
-      const lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 0.115;
-      const lg = ctx.createGain(); lg.gain.value = 0.135;
-      lfo.connect(lg).connect(wg.gain);
-      lfo.start();
-      this.sources.push(lfo);
-
-      // 파도 끝의 포말
-      const foam = this._loopNoise(3.2, 'white');
-      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2100;
-      const fg = ctx.createGain(); fg.gain.value = 0.0001;
-      foam.connect(hp).connect(fg).connect(out);
-      const lfo2 = ctx.createOscillator(); lfo2.type = 'sine'; lfo2.frequency.value = 0.115;
-      const lg2 = ctx.createGain(); lg2.gain.value = 0.03;
-      lfo2.connect(lg2).connect(fg.gain);
-      lfo2.start();
-      this.sources.push(lfo2);
-      fg.gain.exponentialRampToValueAtTime(0.045, ctx.currentTime + 2.6);
-    }
-
-    stop() {
-      this.timers.forEach((id) => clearInterval(id));
-      this.timers = [];
-      const voice = this.voice;
-      const sources = this.sources;
-      this.voice = null;
-      this.sources = [];
-      this.current = null;
-      if (voice && this.ctx) {
-        const t = this.ctx.currentTime;
-        try {
-          voice.gain.cancelScheduledValues(t);
-          voice.gain.setValueAtTime(Math.max(0.0001, voice.gain.value), t);
-          voice.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
-        } catch (e) {}
-        setTimeout(() => {
-          sources.forEach((s) => { try { s.stop(); } catch (e) {} try { s.disconnect(); } catch (e) {} });
-          try { voice.disconnect(); } catch (e) {}
-        }, 420);
-      } else {
-        sources.forEach((s) => { try { s.stop(); } catch (e) {} });
       }
+      return buf;
     }
   }
 
