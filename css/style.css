@@ -16,6 +16,11 @@
   src: url('../fonts/Gaegu-Regular.woff2') format('woff2');
   font-weight: 400; font-style: normal; font-display: swap;
 }
+@font-face {
+  font-family: 'Nanum Pen Script';
+  src: url('../fonts/NanumPenScript-Regular.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
 
 :root {
   --night-900: #12102a;
@@ -393,6 +398,7 @@ ul { list-style: none; }
 .mini-save.wide { width: 100%; height: 38px; margin-top: 9px; }
 
 .letters { margin-top: 10px; }
+.letters[hidden] { display: none; }
 .letter-empty {
   display: flex; align-items: center; gap: 9px; font-size: 11px; color: #a294b9;
   background: #faf3e5; border-radius: 12px; padding: 10px 12px;
@@ -649,7 +655,7 @@ ul { list-style: none; }
 .walk-scene[data-walking="true"] .walk-path::before { animation-play-state: running; }
 @keyframes pathMove { from { background-position-x: 0; } to { background-position-x: 24px; } }
 
-.walk-char { position: absolute; left: 50%; bottom: 58px; transform: translateX(-50%); width: 108px; z-index: 4; }
+.walk-char { position: absolute; left: 50%; bottom: 56px; transform: translateX(-50%); width: 126px; z-index: 4; }
 .walk-char::before {
   content: ''; position: absolute; left: 50%; bottom: 4px; width: 178px; height: 178px;
   transform: translateX(-50%); border-radius: 50%;
@@ -949,15 +955,14 @@ ul { list-style: none; }
 }
 .poem-line.is-on { opacity: 1; transform: none; filter: none; }
 .poem-line.mine {
-  font-family: 'Gaegu', 'Gowun Dodum', sans-serif; font-size: 15px; line-height: 1.75;
-  color: #c6b4ea; padding: 7px 0 7px 12px; margin: 8px 0;
-  border-left: 1.5px solid rgba(198, 180, 234, .38);
-  text-shadow: none;
+  font-family: 'Nanum Pen Script', 'Gaegu', cursive;
+  font-size: 20px; line-height: 1.55; letter-spacing: .2px;
+  color: #f3dcb4; padding: 2px 4px 2px 0; margin: 4px 0 10px;
+  align-self: stretch; text-align: right; max-width: 88%; margin-left: auto;
+  rotate: -0.7deg;
+  text-shadow: 0 0 14px rgba(255, 226, 168, .18);
 }
-.poem-line.mine .pl-date {
-  display: block; font-family: 'Gowun Dodum', sans-serif; font-size: 9px; letter-spacing: 1.2px;
-  color: #8d80b4; margin-bottom: 3px;
-}
+.poem-line.mine.is-on { opacity: .96; }
 .poem-credit {
   align-self: flex-end; margin: 14px 0 2px; font-family: 'Gowun Dodum', sans-serif;
   font-size: 10.5px; letter-spacing: .6px; color: #a99bd0;
