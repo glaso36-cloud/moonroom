@@ -18,7 +18,7 @@
   /* ---------------- 상태 ---------------- */
   const defaultCharacter = {
     gender: 'girl',
-    hairStyle: 'wave', hairColor: 'chestnut', skin: 'peach', eyes: 'awake',
+    hairStyle: 'straight', hairColor: 'original', skin: 'original', eyes: 'awake',
     blush: true, outfit: 'bunny'
   };
   const defaultState = {
@@ -69,13 +69,18 @@
       const c = merged.character;
       if (!window.MoonChar) return merged;
       if (c.gender !== 'boy' && c.gender !== 'girl') c.gender = 'girl';
-      // v6 이전 값 → v7 치비 옷·머리로 옮겨 준다
-      const OLD_OUTFIT = { star: 0, cloud: 1, mint: 2, knit: 3 };
-      if (OLD_OUTFIT[c.outfit] !== undefined) c.outfit = window.MoonChar.outfits(c.gender)[OLD_OUTFIT[c.outfit]][0];
-      const OLD_GIRL_HAIR = { bob: 'short', long: 'wave', pony: 'bun', half: 'straight' };
-      const OLD_BOY_HAIR = { shortcut: 'sleek', dandy: 'dandy', part: 'wave', perm: 'perm' };
+      // 예전 저장값 → v9 누끼 파츠 키로 옮겨 준다
+      const OLD_OUTFIT = {
+        boy:  { check: 'stripe', moon: 'moon', bear: 'bear', charcoal: 'cloud', star: 'cloud', mint: 'cloud', knit: 'bear', cloud: 'cloud' },
+        girl: { bunny: 'bunny', cherry: 'cherry', lavender: 'star', charcoal: 'fruit', star: 'star', mint: 'fruit', knit: 'bunny', cloud: 'fruit' }
+      };
+      if (OLD_OUTFIT[c.gender] && OLD_OUTFIT[c.gender][c.outfit]) c.outfit = OLD_OUTFIT[c.gender][c.outfit];
+      const OLD_GIRL_HAIR = { bob: 'bob', long: 'wavy', pony: 'bun', half: 'straight', wave: 'wavy', short: 'bob' };
+      const OLD_BOY_HAIR = { shortcut: 'sleek', dandy: 'dandy', part: 'wave', perm: 'perm', wave: 'wave', sleek: 'sleek', dandy2: 'dandy' };
       if (c.gender === 'girl' && OLD_GIRL_HAIR[c.hairStyle]) c.hairStyle = OLD_GIRL_HAIR[c.hairStyle];
       if (c.gender === 'boy' && OLD_BOY_HAIR[c.hairStyle]) c.hairStyle = OLD_BOY_HAIR[c.hairStyle];
+      if (c.hairColor === 'chestnut') c.hairColor = 'original';
+      if (c.skin === 'peach') c.skin = 'original';
       const styles = window.MoonChar.styles[c.gender];
       if (!c.hairStyle || !styles.includes(c.hairStyle)) c.hairStyle = styles[0];
       if (!c.hairColor) c.hairColor = defaultCharacter.hairColor;
@@ -194,14 +199,12 @@
   let czMode = 'onboard';
 
   const GENDER_OPTIONS = [['girl', '여자', '♀'], ['boy', '남자', '♂']];
-  const HAIR_OPTIONS = {
-    girl: [['wave', '긴 웨이브 뱅'], ['straight', '긴 생머리 풀뱅'], ['bun', '높은 당고머리'], ['short', '물결 단발']],
-    boy: [['wave', '가르마 푹신 웨이브'], ['sleek', '5:5 가르마'], ['dandy', '댄디 앞머리'], ['perm', '몽글 덮은 펌']]
-  };
+  const HAIR_OPTIONS = window.MoonChar.styleLabels;
 
   const OPTIONS = {
-    hairColor: [['cocoa', '밤흑갈'], ['chestnut', '밤색'], ['ash', '애쉬브라운'], ['milktea', '밀크티'], ['rose', '로즈브라운'], ['lavender', '라벤더']],
-    skin: [['porcelain', '밝은 살구'], ['peach', '살구'], ['beige', '웜 베이지'], ['cocoa', '코코아']],
+    hairColor: [['original', '원본'], ['cocoa', '밤흑갈'], ['chestnut', '밤색'], ['ash', '애쉬브라운'],
+                ['milktea', '밀크티'], ['rose', '로즈브라운'], ['lavender', '라벤더']],
+    skin: [['original', '원본'], ['porcelain', '밝은 살구'], ['beige', '웜 베이지'], ['cocoa', '코코아']],
     eyes: [['awake', '동그란 눈'], ['happy', '방긋'], ['sleepy', '졸린 눈'], ['sparkle', '반짝']],
     blush: [[true, '볼터치 있어요'], [false, '볼터치 없이']],
   };
@@ -876,29 +879,109 @@
     }));
   }
 
-  function renderMoodHistory() {
-    const key = dkey(new Date());
-    const rows = state.moods.slice().sort((a, b) => (a.date < b.date ? 1 : -1));
-    if (!rows.length) {
-      $('#moodHistory').innerHTML = '<li class="empty">아직 쌓인 마음이 없어요. 오늘부터 한 줄씩 남겨 보세요.</li>';
+  /* ---------- 지난 마음 기록 — 월별 달력 ---------- */
+  const cal = { month: null, sel: null };
+  const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
+  function moodRecordOf(dateKey) { return state.moods.find((m) => m.date === dateKey); }
+
+  function shiftMonth(n) {
+    if (!cal.month) return;
+    const next = new Date(cal.month.getFullYear(), cal.month.getMonth() + n, 1);
+    const now = new Date();
+    const limit = new Date(now.getFullYear(), now.getMonth(), 1);
+    if (next > limit) return;
+    cal.month = next;
+    const y = next.getFullYear(), m = next.getMonth();
+    const inMonth = state.moods
+      .filter((r) => r.date && r.date.length === 10)
+      .filter((r) => { const d = new Date(r.date + 'T00:00:00'); return d.getFullYear() === y && d.getMonth() === m; })
+      .sort((a, b) => (a.date < b.date ? 1 : -1));
+    cal.sel = inMonth.length ? inMonth[0].date : null;
+    renderCalendar();
+  }
+
+  function calendarDayLabel(dateKey) {
+    const d = new Date(dateKey + 'T00:00:00');
+    return `${d.getMonth() + 1}월 ${d.getDate()}일 ${WEEKDAYS[d.getDay()]}요일`;
+  }
+
+  function renderCalendarDetail() {
+    const el = $('#mcDetail');
+    if (!el) return;
+    if (!cal.sel) {
+      el.innerHTML = `<div class="mcd-face mcd-empty-face" aria-hidden="true">✧</div>
+        <div class="mcd-body">
+          <div class="mcd-top"><strong>이 달의 마음</strong></div>
+          <p class="mcd-empty">기록이 있는 날짜를 눌러 그날의 마음을 꺼내 볼 수 있어요.</p>
+        </div>`;
       return;
     }
-    $('#moodHistory').innerHTML = rows.slice(0, 8).map((r) => {
-      const m = window.MoonData.moodOptions.find((x) => x.id === r.mood) || { label: r.mood };
-      const label = r.date === key ? '오늘' : letterDateLabel(r.date, new Date());
-      return `<li>
-        <div class="mh-face">${window.MoonChar.face(r.mood, { size: 36 })}</div>
-        <div class="mh-main">
-          <div class="mh-top"><strong>${m.label}</strong>${r.demo ? '<span class="demo-chip">예시</span>' : ''}<span class="mh-date">${label}</span></div>
-          ${r.memo ? `<p class="mh-memo">${escapeHtml(r.memo)}</p>` : ''}
-        </div>
-      </li>`;
-    }).join('');
+    const rec = moodRecordOf(cal.sel);
+    const todayKey = dkey(new Date());
+    const when = cal.sel === todayKey ? '오늘' : calendarDayLabel(cal.sel);
+    if (!rec) {
+      el.innerHTML = `<div class="mcd-face mcd-empty-face" aria-hidden="true">✧</div>
+        <div class="mcd-body">
+          <div class="mcd-top"><strong>${when}</strong><span class="mcd-date">${cal.sel.replace(/-/g, '.')}</span></div>
+          <p class="mcd-empty">이 날은 남긴 마음이 없어요. 오늘 한 줄 적어 두면 여기에 담겨요.</p>
+        </div>`;
+      return;
+    }
+    const m = window.MoonData.moodOptions.find((x) => x.id === rec.mood) || { label: rec.mood };
+    el.innerHTML = `<div class="mcd-face">${window.MoonChar.face(rec.mood, { size: 38 })}</div>
+      <div class="mcd-body">
+        <div class="mcd-top"><strong>${m.label}</strong>${rec.demo ? '<span class="demo-chip">예시</span>' : ''}<span class="mcd-date">${when}</span></div>
+        ${rec.memo ? `<p class="mcd-memo">${escapeHtml(rec.memo)}</p>` : '<p class="mcd-memo" style="opacity:.6">한마디는 적지 않았어요.</p>'}
+      </div>`;
   }
+
+  function renderCalendar() {
+    const grid = $('#mcGrid');
+    if (!grid) return;
+    const now = new Date();
+    const todayKey = dkey(now);
+    if (!cal.month) cal.month = new Date(now.getFullYear(), now.getMonth(), 1);
+    if (!cal.sel) cal.sel = todayKey;
+    const y = cal.month.getFullYear();
+    const m = cal.month.getMonth();
+    $('#mcTitle').textContent = `${y}년 ${m + 1}월`;
+    const curMonth = (now.getFullYear() === y && now.getMonth() === m);
+    $('#mcNext').disabled = curMonth;
+    const firstDow = new Date(y, m, 1).getDay();
+    const lastDay = new Date(y, m + 1, 0).getDate();
+    const cells = [];
+    for (let i = 0; i < firstDow; i++) cells.push('<span class="mc-day empty" aria-hidden="true"></span>');
+    for (let d = 1; d <= lastDay; d++) {
+      const key = `${y}-${pad(m + 1)}-${pad(d)}`;
+      const rec = moodRecordOf(key);
+      const opt = rec ? window.MoonData.moodOptions.find((x) => x.id === rec.mood) : null;
+      const cls = ['mc-day'];
+      if (rec) cls.push('has');
+      if (key === todayKey) cls.push('today');
+      if (key === cal.sel) cls.push('sel');
+      cells.push(`<button class="${cls.join(' ')}" data-date="${key}"
+        aria-label="${calendarDayLabel(key)}${opt ? ' ' + opt.label : ''}" aria-pressed="${key === cal.sel}">
+        <span class="mc-num">${d}</span>
+        ${rec ? `<span class="mc-mood">${window.MoonChar.face(rec.mood, { size: 18 })}</span>` : '<span class="mc-dot" aria-hidden="true"></span>'}
+      </button>`);
+    }
+    grid.innerHTML = cells.join('');
+    renderCalendarDetail();
+  }
+
+  $('#mcPrev').addEventListener('click', () => shiftMonth(-1));
+  $('#mcNext').addEventListener('click', () => shiftMonth(1));
+  $('#mcGrid').addEventListener('click', (e) => {
+    const btn = e.target.closest('.mc-day[data-date]');
+    if (!btn) return;
+    cal.sel = btn.dataset.date;
+    renderCalendar();
+  });
 
   function renderMood() {
     renderMoodGrid();
-    renderMoodHistory();
+    renderCalendar();
   }
 
   $('#moodSave').addEventListener('click', () => {
@@ -909,7 +992,9 @@
     if (found) { found.mood = session.moodDraft; found.memo = memo; delete found.demo; }
     else state.moods.push({ date: key, mood: session.moodDraft, memo });
     save();
-    renderMoodHistory();
+    cal.month = new Date(today().getFullYear(), today().getMonth(), 1);
+    cal.sel = key;
+    renderCalendar();
     toast('오늘의 마음을 담았어요');
   });
 

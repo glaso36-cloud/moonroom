@@ -1,0 +1,600 @@
+{
+ "generated": "2026-11-30",
+ "app": "달빛방 (달빛 힐링 앱)",
+ "format": "PNG-32 (RGBA, 투명 배경)",
+ "source_sheet": "attachments/2026-11-30/DBDCEA10-090E-413D-A7EB-376429B255CB-aa7bb86474ab445eaf5d445acbf15247.jpg",
+ "source_desk": "attachments/2026-11-30/46B38C57-0098-41E0-A2E1-174B848818D3-b62b71363cb1437cbedac7a67e35dddc.jpg",
+ "notes": [
+  "캐릭터/파자마/책상 모두 원본 픽셀 1:1 크기(업스케일 없음).",
+  "crop 은 원본 이미지에서의 픽셀 사각형 [x0,y0,x1,y1].",
+  "책상 씬은 바닥 그림자를 제외하고 잘랐음 — 필요하면 CSS filter/drop-shadow 로 얹기.",
+  "boy/style4_face_happy 는 원본 시트 우측 끝에서 약 2~3px 잘려 있음."
+ ],
+ "items": {
+  "boy/style1_full": {
+   "file": "boy/style1_full.png",
+   "size": [
+    168,
+    317
+   ],
+   "crop": [
+    26,
+    26,
+    194,
+    343
+   ]
+  },
+  "boy/style1_face_awake": {
+   "file": "boy/style1_face_awake.png",
+   "size": [
+    117,
+    119
+   ],
+   "crop": [
+    192,
+    55,
+    309,
+    174
+   ]
+  },
+  "boy/style1_face_happy": {
+   "file": "boy/style1_face_happy.png",
+   "size": [
+    115,
+    119
+   ],
+   "crop": [
+    297,
+    54,
+    412,
+    173
+   ]
+  },
+  "boy/style1_face_sleepy": {
+   "file": "boy/style1_face_sleepy.png",
+   "size": [
+    118,
+    115
+   ],
+   "crop": [
+    193,
+    185,
+    311,
+    300
+   ]
+  },
+  "boy/style1_face_sparkle": {
+   "file": "boy/style1_face_sparkle.png",
+   "size": [
+    115,
+    114
+   ],
+   "crop": [
+    299,
+    184,
+    414,
+    298
+   ]
+  },
+  "boy/style2_full": {
+   "file": "boy/style2_full.png",
+   "size": [
+    158,
+    318
+   ],
+   "crop": [
+    414,
+    24,
+    572,
+    342
+   ]
+  },
+  "boy/style2_face_awake": {
+   "file": "boy/style2_face_awake.png",
+   "size": [
+    119,
+    123
+   ],
+   "crop": [
+    568,
+    52,
+    687,
+    175
+   ]
+  },
+  "boy/style2_face_happy": {
+   "file": "boy/style2_face_happy.png",
+   "size": [
+    117,
+    122
+   ],
+   "crop": [
+    675,
+    51,
+    792,
+    173
+   ]
+  },
+  "boy/style2_face_sleepy": {
+   "file": "boy/style2_face_sleepy.png",
+   "size": [
+    115,
+    117
+   ],
+   "crop": [
+    572,
+    183,
+    687,
+    300
+   ]
+  },
+  "boy/style2_face_sparkle": {
+   "file": "boy/style2_face_sparkle.png",
+   "size": [
+    119,
+    116
+   ],
+   "crop": [
+    675,
+    183,
+    794,
+    299
+   ]
+  },
+  "boy/style3_full": {
+   "file": "boy/style3_full.png",
+   "size": [
+    161,
+    323
+   ],
+   "crop": [
+    795,
+    24,
+    956,
+    347
+   ]
+  },
+  "boy/style3_face_awake": {
+   "file": "boy/style3_face_awake.png",
+   "size": [
+    119,
+    123
+   ],
+   "crop": [
+    955,
+    52,
+    1074,
+    175
+   ]
+  },
+  "boy/style3_face_happy": {
+   "file": "boy/style3_face_happy.png",
+   "size": [
+    118,
+    122
+   ],
+   "crop": [
+    1062,
+    52,
+    1180,
+    174
+   ]
+  },
+  "boy/style3_face_sleepy": {
+   "file": "boy/style3_face_sleepy.png",
+   "size": [
+    119,
+    117
+   ],
+   "crop": [
+    958,
+    186,
+    1077,
+    303
+   ]
+  },
+  "boy/style3_face_sparkle": {
+   "file": "boy/style3_face_sparkle.png",
+   "size": [
+    118,
+    116
+   ],
+   "crop": [
+    1065,
+    186,
+    1183,
+    302
+   ]
+  },
+  "boy/style4_full": {
+   "file": "boy/style4_full.png",
+   "size": [
+    159,
+    324
+   ],
+   "crop": [
+    1178,
+    20,
+    1337,
+    344
+   ]
+  },
+  "boy/style4_face_awake": {
+   "file": "boy/style4_face_awake.png",
+   "size": [
+    122,
+    123
+   ],
+   "crop": [
+    1323,
+    54,
+    1445,
+    177
+   ]
+  },
+  "boy/style4_face_happy": {
+   "file": "boy/style4_face_happy.png",
+   "size": [
+    103,
+    121
+   ],
+   "crop": [
+    1433,
+    54,
+    1536,
+    175
+   ]
+  },
+  "boy/style4_face_sleepy": {
+   "file": "boy/style4_face_sleepy.png",
+   "size": [
+    114,
+    117
+   ],
+   "crop": [
+    1330,
+    186,
+    1444,
+    303
+   ]
+  },
+  "boy/style4_face_sparkle": {
+   "file": "boy/style4_face_sparkle.png",
+   "size": [
+    104,
+    115
+   ],
+   "crop": [
+    1432,
+    186,
+    1536,
+    301
+   ]
+  },
+  "girl/style1_full": {
+   "file": "girl/style1_full.png",
+   "size": [
+    190,
+    310
+   ],
+   "crop": [
+    16,
+    368,
+    206,
+    678
+   ]
+  },
+  "girl/style1_face_awake": {
+   "file": "girl/style1_face_awake.png",
+   "size": [
+    154,
+    167
+   ],
+   "crop": [
+    202,
+    367,
+    356,
+    534
+   ]
+  },
+  "girl/style1_face_happy": {
+   "file": "girl/style1_face_happy.png",
+   "size": [
+    153,
+    164
+   ],
+   "crop": [
+    344,
+    368,
+    497,
+    532
+   ]
+  },
+  "girl/style1_face_sleepy": {
+   "file": "girl/style1_face_sleepy.png",
+   "size": [
+    151,
+    154
+   ],
+   "crop": [
+    209,
+    531,
+    360,
+    685
+   ]
+  },
+  "girl/style1_face_sparkle": {
+   "file": "girl/style1_face_sparkle.png",
+   "size": [
+    153,
+    152
+   ],
+   "crop": [
+    348,
+    532,
+    501,
+    684
+   ]
+  },
+  "girl/style2_full": {
+   "file": "girl/style2_full.png",
+   "size": [
+    226,
+    329
+   ],
+   "crop": [
+    527,
+    348,
+    753,
+    677
+   ]
+  },
+  "girl/style2_face_awake": {
+   "file": "girl/style2_face_awake.png",
+   "size": [
+    162,
+    163
+   ],
+   "crop": [
+    712,
+    369,
+    874,
+    532
+   ]
+  },
+  "girl/style2_face_happy": {
+   "file": "girl/style2_face_happy.png",
+   "size": [
+    149,
+    162
+   ],
+   "crop": [
+    862,
+    369,
+    1011,
+    531
+   ]
+  },
+  "girl/style2_face_sleepy": {
+   "file": "girl/style2_face_sleepy.png",
+   "size": [
+    137,
+    153
+   ],
+   "crop": [
+    736,
+    533,
+    873,
+    686
+   ]
+  },
+  "girl/style2_face_sparkle": {
+   "file": "girl/style2_face_sparkle.png",
+   "size": [
+    158,
+    154
+   ],
+   "crop": [
+    861,
+    533,
+    1019,
+    687
+   ]
+  },
+  "girl/style3_full": {
+   "file": "girl/style3_full.png",
+   "size": [
+    173,
+    349
+   ],
+   "crop": [
+    1022,
+    339,
+    1195,
+    688
+   ]
+  },
+  "girl/style3_face_awake": {
+   "file": "girl/style3_face_awake.png",
+   "size": [
+    158,
+    152
+   ],
+   "crop": [
+    1169,
+    377,
+    1327,
+    529
+   ]
+  },
+  "girl/style3_face_happy": {
+   "file": "girl/style3_face_happy.png",
+   "size": [
+    147,
+    152
+   ],
+   "crop": [
+    1315,
+    376,
+    1462,
+    528
+   ]
+  },
+  "girl/style3_face_sleepy": {
+   "file": "girl/style3_face_sleepy.png",
+   "size": [
+    150,
+    149
+   ],
+   "crop": [
+    1177,
+    536,
+    1327,
+    685
+   ]
+  },
+  "girl/style3_face_sparkle": {
+   "file": "girl/style3_face_sparkle.png",
+   "size": [
+    155,
+    147
+   ],
+   "crop": [
+    1315,
+    538,
+    1470,
+    685
+   ]
+  },
+  "outfit/boy_1_cream_bear": {
+   "file": "outfit/boy_1_cream_bear.png",
+   "size": [
+    178,
+    266
+   ],
+   "crop": [
+    31,
+    717,
+    209,
+    983
+   ]
+  },
+  "outfit/boy_2_blue_stripe": {
+   "file": "outfit/boy_2_blue_stripe.png",
+   "size": [
+    171,
+    263
+   ],
+   "crop": [
+    202,
+    719,
+    373,
+    982
+   ]
+  },
+  "outfit/boy_3_navy": {
+   "file": "outfit/boy_3_navy.png",
+   "size": [
+    174,
+    263
+   ],
+   "crop": [
+    368,
+    720,
+    542,
+    983
+   ]
+  },
+  "outfit/boy_4_mint_cloud": {
+   "file": "outfit/boy_4_mint_cloud.png",
+   "size": [
+    172,
+    263
+   ],
+   "crop": [
+    534,
+    720,
+    706,
+    983
+   ]
+  },
+  "outfit/girl_1_pink_bunny": {
+   "file": "outfit/girl_1_pink_bunny.png",
+   "size": [
+    186,
+    264
+   ],
+   "crop": [
+    818,
+    727,
+    1004,
+    991
+   ]
+  },
+  "outfit/girl_2_ivory_fruit": {
+   "file": "outfit/girl_2_ivory_fruit.png",
+   "size": [
+    183,
+    264
+   ],
+   "crop": [
+    995,
+    728,
+    1178,
+    992
+   ]
+  },
+  "outfit/girl_3_lavender_star": {
+   "file": "outfit/girl_3_lavender_star.png",
+   "size": [
+    177,
+    265
+   ],
+   "crop": [
+    1170,
+    726,
+    1347,
+    991
+   ]
+  },
+  "outfit/girl_4_white_cherry": {
+   "file": "outfit/girl_4_white_cherry.png",
+   "size": [
+    175,
+    258
+   ],
+   "crop": [
+    1337,
+    731,
+    1512,
+    989
+   ]
+  },
+  "desk/boy_desk": {
+   "file": "desk/boy_desk.png",
+   "size": [
+    622,
+    827
+   ],
+   "crop": [
+    135,
+    103,
+    757,
+    930
+   ]
+  },
+  "desk/girl_desk": {
+   "file": "desk/girl_desk.png",
+   "size": [
+    710,
+    796
+   ],
+   "crop": [
+    777,
+    133,
+    1487,
+    929
+   ]
+  }
+ }
+}

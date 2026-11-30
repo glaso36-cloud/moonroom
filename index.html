@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#171334" />
 <title>달빛방 · 예은 님의 힐링</title>
-<link rel="stylesheet" href="css/style.css?v=7" />
+<link rel="stylesheet" href="css/style.css?v=9" />
 </head>
 <body>
 <div class="stage">
@@ -341,7 +341,18 @@
             <span class="head-icon">✧</span>
             <h2>지난 마음 기록</h2>
           </div>
-          <ul class="mood-history" id="moodHistory"></ul>
+          <div class="mood-cal" id="moodCal">
+            <div class="mc-head">
+              <button class="mc-nav" id="mcPrev" aria-label="이전 달">‹</button>
+              <span class="mc-title" id="mcTitle">-</span>
+              <button class="mc-nav" id="mcNext" aria-label="다음 달">›</button>
+            </div>
+            <div class="mc-week" aria-hidden="true">
+              <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+            </div>
+            <div class="mc-grid" id="mcGrid"></div>
+            <div class="mc-detail" id="mcDetail" role="status" aria-live="polite"></div>
+          </div>
         </div>
       </section>
 
@@ -670,9 +681,10 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </div>
 </div>
-<script src="js/char.js?v=7"></script>
-<script src="js/data.js?v=7"></script>
-<script src="js/audio.js?v=7"></script>
-<script src="js/app.js?v=7"></script>
+<script src="assets/char/v9/parts.js?v=9"></script>
+<script src="js/char.js?v=9"></script>
+<script src="js/data.js?v=9"></script>
+<script src="js/audio.js?v=9"></script>
+<script src="js/app.js?v=9"></script>
 </body>
 </html>
